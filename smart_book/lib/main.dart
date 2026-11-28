@@ -60,7 +60,7 @@ class SmartBookApp extends StatelessWidget {
 
         // أضف هذا السطر هنا لتوفير الـ InventoryCubit للنظام وجلب المنتجات
         BlocProvider<InventoryCubit>(
-          create: (context) => sl<InventoryCubit>()..fetchProducts(),
+          create: (context) => sl<InventoryCubit>()..initialize(),
         ),
 
    /*
@@ -77,8 +77,9 @@ class SmartBookApp extends StatelessWidget {
         BlocProvider<JournalListCubit>(create: (_) => JournalListCubit(sl<JournalRepository>())),
         BlocProvider<LedgerCubit>(create: (_) => LedgerCubit(sl<FinancialReportsRepository>())),
         BlocProvider<AdjustmentCubit>(create: (context) => AdjustmentCubit(sl<FinancialReportsRepository>())),
-        BlocProvider<PosCubit>(create: (context) => PosCubit(sl<PosRepository>(),
-            context.read<SystemConfigurationCubit>(), // تمرير المتطلب الثاني
+        BlocProvider<PosCubit>(create: (context)
+        => PosCubit(sl<PosRepository>(),
+            context.read<InventoryCubit>(), // تمرير المتطلب الثاني
           ),
           child: const POSScreen(),
         ),

@@ -18,7 +18,7 @@ class InventoryContentView extends StatelessWidget {
 
     return Column(
       children: [
-        InventorySearchBar(
+        AppSearchBar(
           onChanged: (value) => cubit.filterProducts(value),
           onFilterTap: onOpenFilters,
         ),

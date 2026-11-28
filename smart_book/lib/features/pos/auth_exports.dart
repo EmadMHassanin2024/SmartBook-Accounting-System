@@ -42,4 +42,17 @@ export '../../../../core/widgets/app_text.dart';
 export './presentation/widgets/responsive/pos_responsive_layout.dart';
 export './presentation/widgets//cart/pos_cart_panel.dart';
 
+export  '../inventory/logic/InventoryCubit.dart';
+export  '../inventory/logic/InventoryState.dart';
+
+export '../pos/presentation/widgets/cart/pos_item_info.dart';
+export '../pos/presentation/widgets/cart/pos_item_quantity_controls.dart';
+export '../pos/presentation/widgets/cart/pos_item_subtotal.dart';
+
+export '../pos/presentation/widgets/products/pos_product_card.dart';
+export '../inventory/widgets/inventory_list/inventory_search_bar.dart';
+
+export '../pos/presentation/widgets/cart/cart_quantity_controls.dart';
+
+
 

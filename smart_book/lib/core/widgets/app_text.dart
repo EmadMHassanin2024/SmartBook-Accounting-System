@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../localization/language.dart';
 import '../theme/app_colors.dart';
-// تأكد من استيراد ملف AppColors هنا إذا لم يكن مضمناً تلقائياً
 
 class AppText extends StatelessWidget {
-  final String textKey;
+  final String? text;
+  final String? textKey;
+  final bool _translate;
   final TextStyle? style;
   final TextAlign? textAlign;
   final int? maxLines;
@@ -18,7 +19,9 @@ class AppText extends StatelessWidget {
 
   const AppText({
     super.key,
-    required this.textKey,
+    this.textKey,
+    this.text,
+    bool translate = true,
     this.style,
     this.textAlign,
     this.maxLines,
@@ -28,11 +31,33 @@ class AppText extends StatelessWidget {
     this.color,
     this.fontFamily,
     this.height,
-  });
+  })  : assert(
+  textKey != null || text != null,
+  'يجب تمرير textKey أو text على الأقل',
+  ),
+        _translate = translate;
+
+  const AppText.raw(
+      String rawText, {
+        super.key,
+        this.style,
+        this.textAlign,
+        this.maxLines,
+        this.overflow,
+        this.fontSize,
+        this.fontWeight,
+        this.color,
+        this.fontFamily,
+        this.height,
+      })  : text = rawText,
+        textKey = null,
+        _translate = false;
 
   const AppText.title(
       this.textKey, {
         super.key,
+        this.text,
+        bool translate = true,
         this.style,
         this.textAlign,
         this.maxLines = 1,
@@ -42,11 +67,17 @@ class AppText extends StatelessWidget {
         this.color = AppColors.textPrimary,
         this.fontFamily,
         this.height,
-      });
+      })  : assert(
+  textKey != null || text != null,
+  'يجب تمرير textKey أو text على الأقل',
+  ),
+        _translate = translate;
 
   const AppText.body(
       this.textKey, {
         super.key,
+        this.text,
+        bool translate = true,
         this.style,
         this.textAlign,
         this.maxLines,
@@ -56,11 +87,17 @@ class AppText extends StatelessWidget {
         this.color = AppColors.textPrimary,
         this.fontFamily,
         this.height,
-      });
+      })  : assert(
+  textKey != null || text != null,
+  'يجب تمرير textKey أو text على الأقل',
+  ),
+        _translate = translate;
 
   const AppText.caption(
       this.textKey, {
         super.key,
+        this.text,
+        bool translate = true,
         this.style,
         this.textAlign,
         this.maxLines = 1,
@@ -70,7 +107,11 @@ class AppText extends StatelessWidget {
         this.color = AppColors.textSecondary,
         this.fontFamily,
         this.height,
-      });
+      })  : assert(
+  textKey != null || text != null,
+  'يجب تمرير textKey أو text على الأقل',
+  ),
+        _translate = translate;
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +134,12 @@ class AppText extends StatelessWidget {
       height: height ?? style?.height ?? baseStyle.height,
     );
 
+    final String resolvedText = (_translate && textKey != null)
+        ? context.translate(textKey!)
+        : (text ?? '');
+
     return Text(
-      context.translate(textKey),
+      resolvedText,
       style: effectiveStyle,
       textAlign: textAlign,
       maxLines: maxLines,

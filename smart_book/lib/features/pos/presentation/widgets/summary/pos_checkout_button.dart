@@ -1,16 +1,11 @@
-
 import 'package:smart_book/features/pos/auth_exports.dart';
-
-
 
 class POSCheckoutButton extends StatelessWidget {
   final double totalAmount;
-  final VoidCallback? onConfirm;
 
   const POSCheckoutButton({
     super.key,
     required this.totalAmount,
-    this.onConfirm,
   });
 
   @override
@@ -19,20 +14,23 @@ class POSCheckoutButton extends StatelessWidget {
       width: double.infinity,
       height: 48,
       child: BlocBuilder<PosCubit, PosState>(
+        buildWhen: (previous, current) =>
+        (previous is PosSubmitting) != (current is PosSubmitting),
         builder: (context, state) {
           final isSubmitting = state is PosSubmitting;
+          final isDisabled = isSubmitting || totalAmount <= 0;
 
           return ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: isSubmitting ? Colors.grey : Colors.green,
+              backgroundColor: isDisabled ? Colors.grey : Colors.green,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            onPressed: isSubmitting
+            onPressed: isDisabled
                 ? null
                 : () {
-              onConfirm?.call();
+              if (!context.mounted) return;
               _openPaymentSheet(context);
             },
             child: isSubmitting
@@ -44,8 +42,8 @@ class POSCheckoutButton extends StatelessWidget {
                 strokeWidth: 2,
               ),
             )
-                : const Text(
-              LanguageKeys.confirmAndPay,
+                : const AppText(
+              textKey: LanguageKeys.confirmAndPay,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -59,6 +57,11 @@ class POSCheckoutButton extends StatelessWidget {
   }
 
   void _openPaymentSheet(BuildContext context) {
+    if (!context.mounted) return;
+    final posCubit = context.read<PosCubit>();
+
+    // فتح نافذة الدفع السفلية وتمرير الإجمالي ودالة إتمام الدفع عبر PosCubit
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -66,10 +69,9 @@ class POSCheckoutButton extends StatelessWidget {
       builder: (_) => PaymentBottomSheet(
         totalAmount: totalAmount,
         onConfirmPayment: (PaymentMethod method) {
-          context.read<PosCubit>().checkoutWithMethod(method);
+          posCubit.checkoutWithMethod(method);
         },
       ),
     );
   }
 }
-

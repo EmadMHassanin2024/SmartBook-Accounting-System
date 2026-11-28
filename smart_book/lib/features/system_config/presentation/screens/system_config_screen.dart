@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/main_layout.dart';
+import '../../../inventory/logic/InventoryCubit.dart';
 import '../../data/models/ business_module.dart';
 import '../../data/models/core_module.dart';
 import '../../data/models/feature_module.dart';
@@ -135,7 +136,7 @@ class _SystemConfigurationScreenState extends State<SystemConfigurationScreen> {
 
             try {
               final currentSettings = configCubit.state.settings;
-              context.read<PosCubit>().applySettingsExtension(currentSettings);
+              context.read<InventoryCubit>().initialize();
             } catch (_) {}
 
             ScaffoldMessenger.of(context).showSnackBar(

@@ -98,6 +98,8 @@ class LanguageKeys {
   static const String deleteKey = 'delete_key';
   static const String businessModuleKey = 'business_module_key';
   static const String  savedSuccessfullyKey = 'savedSuccessfullyKey';
+  static const String remainingKey = 'remaining';
+  static const String unnamedProductKey = 'unnamed_product';
 
 
 }

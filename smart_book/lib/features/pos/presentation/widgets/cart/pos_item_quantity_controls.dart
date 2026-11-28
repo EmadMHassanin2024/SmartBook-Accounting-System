@@ -1,10 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:smart_book/core/theme/app_colors.dart';
-import '../../../../../core/localization/language_keys.dart';
-import '../../../data/models/product_model.dart';
-import '../../../logic/PosState.dart';
-import '../../../logic/pos_cubit.dart';
+import 'package:smart_book/features/pos/auth_exports.dart';
 
 class POSQuantityControls extends StatelessWidget {
   final ProductModel product;
@@ -18,20 +12,24 @@ class POSQuantityControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buttonHeight = compact ? 32.0 : 36.0;
+
     return BlocSelector<PosCubit, PosState, int>(
       selector: (state) {
         if (state is! PosLoaded) return 0;
-        final matchingItems = state.cartItems
-            .where((item) => item.product.id == product.id);
-        if (matchingItems.isEmpty) return 0;
-        return matchingItems.first.quantity;
+        for (final item in state.cartItems) {
+          if (item.product.id == product.id) {
+            return item.quantity;
+          }
+        }
+        return 0;
       },
       builder: (context, quantity) {
         final cubit = context.read<PosCubit>();
 
         if (quantity > 0) {
           return SizedBox(
-            height: compact ? 32 : 36,
+            height: buttonHeight,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
@@ -44,9 +42,12 @@ class POSQuantityControls extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
+                  child: AppText.raw(
                     '$quantity',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 _buildBtn(
@@ -62,7 +63,7 @@ class POSQuantityControls extends StatelessWidget {
 
         return SizedBox(
           width: double.infinity,
-          height: 36,
+          height: buttonHeight,
           child: ElevatedButton(
             onPressed: product.stock > 0
                 ? () => cubit.addToCart(product)
@@ -70,11 +71,16 @@ class POSQuantityControls extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryBlue,
               padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: const Text(
-              LanguageKeys.add,
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            child: const AppText(
+              textKey: LanguageKeys.add,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         );

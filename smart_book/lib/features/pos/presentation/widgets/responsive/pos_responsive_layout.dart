@@ -1,55 +1,59 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
 
-
 class POSResponsiveLayout extends StatelessWidget {
   const POSResponsiveLayout({super.key});
 
+  static const double _desktopBreakpoint = 768;
+  static const double _floatingBarHeight = 72;
+  static const double _floatingBarBottomOffset = 16;
+
   @override
   Widget build(BuildContext context) {
+    final safeBottom = MediaQuery.of(context).padding.bottom;
+    final mobileBottomPadding =
+        _floatingBarBottomOffset + _floatingBarHeight + safeBottom + 12;
+
     return LayoutBuilder(
       builder: (context, constraints) {
-
-        final bool isWideScreen = constraints.maxWidth >= 700;
-
-        if (isWideScreen) {
-          return const Row(
+        if (constraints.maxWidth < _desktopBreakpoint) {
+          return Stack(
             children: [
-
-              Expanded(
-                flex: 3,
-                child: POSProductGrid(),
+              Positioned.fill(
+                child: POSProductGrid(bottomPadding: mobileBottomPadding),
               ),
-
-              Expanded(
-                flex: 2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border(
-                      left: BorderSide(color: Colors.grey, width: 0.2),
-                    ),
-                  ),
-                  child: POSDesktopCartPanel(),
+              const PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: _floatingBarBottomOffset,
+                child: SafeArea(
+                  top: false,
+                  child: POSFloatingCartBar(),
                 ),
               ),
             ],
           );
         }
 
-
-        return const Stack(
+        return const Row(
           children: [
-            POSProductGrid(),
-            Positioned(
-              bottom: 20,
-              left: 20,
-              right: 20,
-             child: POSFloatingCartBar(),
+            Expanded(
+              flex: 3,
+              child: POSProductGrid(),
+            ),
+            Expanded(
+              flex: 2,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: BorderDirectional(
+                    start: BorderSide(color: Colors.grey, width: 0.2),
+                  ),
+                ),
+                child: POSDesktopCartPanel(),
+              ),
             ),
           ],
         );
-
-
       },
     );
   }

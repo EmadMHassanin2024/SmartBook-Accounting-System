@@ -103,4 +103,6 @@ class LanguageEN {
   static const String deleteKeyEN  = 'delete_key';
   static const String businessModuleKeyEN  = 'business_module_key';
   static const String  savedSuccessfullyKeyEN = 'savedSuccessfullyKey';
+  static const String remainingKeyEN = 'remaining';
+  static const String unnamedProductKeyEN = 'unnamed_product';
 }

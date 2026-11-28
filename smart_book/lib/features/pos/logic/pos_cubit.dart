@@ -1,128 +1,143 @@
-import 'package:smart_book/features/pos/auth_exports.dart';
-class PosCubit extends Cubit<PosState> {
-  final SystemConfigurationCubit _systemConfigurationCubit;
-  final PosRepository _posService;
 
+import 'package:smart_book/features/pos/auth_exports.dart';
+
+
+
+
+class PosCubit extends Cubit<PosState> {
+  final PosRepository _posService;
+  final InventoryCubit _inventoryCubit;
+
+  StreamSubscription<InventoryState>? _inventorySubscription;
   Timer? _searchDebounce;
 
-  BusinessExtension? get activeExtension => _currentExtension;
-
+  String? _currentActivity;
   final List<CartItemModel> _currentCart = [];
   List<ProductModel> _allProducts = [];
   String _currentSearchQuery = '';
 
-  PosCubit(this._posService, this._systemConfigurationCubit) : super(PosInitial()) {
+  String? get activeActivityName =>
+      _inventoryCubit.activityName ?? _currentActivity;
+
+  BusinessExtension? get activeExtension => _currentExtension;
+
+  PosCubit(this._posService, this._inventoryCubit) : super(PosInitial()) {
+    _inventorySubscription = _inventoryCubit.stream.listen((invState) {
+      if (isClosed) return;
+      _syncFromInventory(invState);
+    });
     initialize();
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
+    await _inventorySubscription?.cancel();
     _searchDebounce?.cancel();
     return super.close();
   }
 
-  Future<void> initialize() async {
-    // 1. التأكد من انتهاء تحميل الإعدادات أولاً
-    final configCubit = _systemConfigurationCubit;
-    if (configCubit.state.isLoading) {
-      await configCubit.stream.firstWhere(
-            (state) => !state.isLoading,
-      );
+  void _syncFromInventory(InventoryState invState) {
+    if (isClosed) return;
+
+    final activity = _inventoryCubit.activityName;
+    if (activity != null && activity.trim().isNotEmpty) {
+      _currentActivity = activity.trim();
     }
 
-    // 2. جلب الإعدادات وتحديد النشاط
-    final settings = configCubit.state.settings;
-    final extension = _resolveBusinessExtension(settings);
+    final extension = _mapActivityToExtension(_currentActivity);
 
-    // 3. إصدار الحالة وجلب المنتجات
-    emit(
-      PosLoadingProducts(
-        extension: extension,
-      ),
-    );
+    if (invState is InventoryLoading) {
+      emit(PosLoadingProducts(extension: extension));
+      return;
+    }
 
-    await fetchInventoryProducts(
-      extension: extension,
-    );
+    if (invState is InventoryError) {
+      emit(PosError(invState.message, extension: extension));
+      return;
+    }
+
+    if (invState is InventoryLoaded) {
+      _allProducts = List<ProductModel>.from(invState.allProducts);
+      _emitLoaded(extension: extension);
+    }
   }
 
-  /// تحديد النشاط التجاري بناءً على إعدادات النظام.
-  BusinessExtension? _resolveBusinessExtension(
-      SystemSettingsModel settings,
-      ) {
-    if (settings.hasBusinessModule(BusinessModule.pharmacy)) {
-      return PharmacyExtension();
+  Future<void> initialize() async {
+    if (isClosed) return;
+
+    final invState = _inventoryCubit.state;
+    if (invState is InventoryLoaded) {
+      _syncFromInventory(invState);
+      return;
     }
 
-    if (settings.hasBusinessModule(BusinessModule.restaurant)) {
-      return RestaurantExtension();
-    }
+    final extension = _mapActivityToExtension(_inventoryCubit.activityName);
+    emit(PosLoadingProducts(extension: extension));
 
+    try {
+      await _inventoryCubit.initialize();
+      if (isClosed) return;
+      _syncFromInventory(_inventoryCubit.state);
+    } catch (e) {
+      if (isClosed) return;
+      emit(PosError(e.toString(), extension: extension));
+    }
+  }
+
+  BusinessExtension? _mapActivityToExtension(String? activity) {
+    final normalized = activity?.trim().toLowerCase();
+    if (normalized == null || normalized.isEmpty) return null;
+    if (normalized == 'pharmacy') return PharmacyExtension();
+    if (normalized == 'restaurant') return RestaurantExtension();
     return null;
   }
 
-  /// تطبيق إعدادات النشاط التجاري.
-  void applySettingsExtension(SystemSettingsModel settings) {
-    final extension = _resolveBusinessExtension(settings);
+  /// المنتجات المتاحة للبيع حسب النشاط المعتمد من المخزون والكمية المتوفرة.
+  List<ProductModel> get availableProducts {
+    final activity = (_currentActivity ?? _inventoryCubit.activityName)
+        ?.trim()
+        .toLowerCase();
 
-    if (_allProducts.isNotEmpty || _currentCart.isNotEmpty) {
-      _emitLoaded(
-        extension: extension,
-      );
-    }
+    return _allProducts.where((product) {
+      final hasStock = product.stock > 0;
+      final matchesActivity = activity == null ||
+          activity.isEmpty ||
+          product.itemType.trim().toLowerCase() == activity;
+      return hasStock && matchesActivity;
+    }).toList();
   }
 
-  /// تعيين النشاط التجاري يدوياً عند الحاجة.
-  void setBusinessExtension(BusinessExtension extension) {
-    _emitLoaded(
-      extension: extension,
+  double get _subtotalAmount {
+    return _currentCart.fold<double>(
+      0.0,
+          (sum, item) => sum + (item.product.price * item.quantity),
     );
   }
 
-  /// المنتجات المتاحة للبيع فقط.
-  List<ProductModel> get availableProducts =>
-      _allProducts.where((product) => product.stock >= 0).toList();
-
-  /// حساب الإجمالي النهائي شاملاً الضريبة (15%)
   double get _calculatedFinalTotal {
-    final subtotal = _currentCart.fold<double>(
-      0.0,
-          (sum, item) => sum + (item.product.price * item.quantity),
-    );
-    return subtotal * 1.15;
+    final withVat = _subtotalAmount * 1.15;
+    return double.parse(withVat.toStringAsFixed(2));
   }
 
-  /// بناء حالة POS الحالية مع ضمان نسخ القائمة والعناصر لتغيير المراجع.
   void _emitLoaded({BusinessExtension? extension}) {
-    final total = _currentCart.fold<double>(
-      0.0,
-          (sum, item) => sum + (item.product.price * item.quantity),
-    );
+    if (isClosed) return;
 
-    // 🎯 الحل الجذري: إنشاء نسخة جديدة من الكائنات والقائمة تماماً لضمان اكتشاف التغيير في الـ UI
-    final copiedCartItems = _currentCart.map((item) {
-      return CartItemModel(
+    final total = _calculatedFinalTotal;
+    final copiedCartItems = _currentCart
+        .map(
+          (item) => CartItemModel(
         product: item.product,
         quantity: item.quantity,
-      );
-    }).toList();
+      ),
+    )
+        .toList();
 
-    // تطبيق فلترة البحث إن وجدت لكي لا تضيع نتيجة البحث عند تحديث السلة
     List<ProductModel> productsToEmit = availableProducts;
-    if (_currentSearchQuery.isNotEmpty) {
-      final currentExt = extension ?? _currentExtension;
-      String activityType = 'general';
-      if (currentExt != null) {
-        activityType = _resolveActivityType(currentExt);
-      }
-      productsToEmit = availableProducts.where((product) {
-        final matchesExtension =
-            activityType == 'general' || product.itemType == activityType;
-        final matchesSearch = product.name
-            .toLowerCase()
-            .contains(_currentSearchQuery.toLowerCase());
-        return matchesExtension && matchesSearch;
-      }).toList();
+    if (_currentSearchQuery.trim().isNotEmpty) {
+      final q = _currentSearchQuery.trim().toLowerCase();
+      productsToEmit = productsToEmit
+          .where((product) => product.name.toLowerCase().contains(q))
+          .toList();
     }
 
     emit(
@@ -130,47 +145,35 @@ class PosCubit extends Cubit<PosState> {
         cartItems: copiedCartItems,
         products: productsToEmit,
         total: total,
-        extension: extension,
+        extension: extension ?? _currentExtension,
       ),
     );
   }
 
-  /// جلب منتجات المخزون.
-  Future<void> fetchInventoryProducts({
-    BusinessExtension? extension,
-  }) async {
-    emit(
-      PosLoadingProducts(
-        extension: extension,
-      ),
+  Future<void> fetchInventoryProducts({BusinessExtension? extension}) async {
+    if (isClosed) return;
+    await _inventoryCubit.fetchProducts(
+      businessModule: _currentActivity ?? _inventoryCubit.activityName,
     );
-
-    try {
-      _allProducts = await _posService.getAllProducts();
-
-      _emitLoaded(
-        extension: extension,
-      );
-    } catch (e) {
-      emit(
-        PosError(
-          e.toString(),
-          extension: extension,
-        ),
-      );
-    }
+    if (isClosed) return;
+    _syncFromInventory(_inventoryCubit.state);
   }
 
-  /// إضافة منتج إلى السلة.
   void addToCart(ProductModel product) {
-    if (product.stock < 0) return;
+    if (isClosed) return;
+
+    final productIndex = _allProducts.indexWhere(
+          (item) => item.id == product.id,
+    );
+    if (productIndex == -1 || _allProducts[productIndex].stock <= 0) {
+      return;
+    }
 
     final index = _currentCart.indexWhere(
           (item) => item.product.id == product.id,
     );
 
     if (index != -1) {
-      // تحديث الكمية بإنشاء عنصر جديد لمنع مشاكل الـ Reference
       final existing = _currentCart[index];
       _currentCart[index] = CartItemModel(
         product: existing.product,
@@ -185,27 +188,19 @@ class PosCubit extends Cubit<PosState> {
       );
     }
 
-    final productIndex = _allProducts.indexWhere(
-          (item) => item.id == product.id,
+    _allProducts[productIndex] = _allProducts[productIndex].copyWith(
+      stock: _allProducts[productIndex].stock - 1,
     );
 
-    if (productIndex != -1) {
-      _allProducts[productIndex] = _allProducts[productIndex].copyWith(
-        stock: _allProducts[productIndex].stock - 1,
-      );
-    }
-
-    _emitLoaded(
-      extension: _currentExtension,
-    );
+    _emitLoaded(extension: _currentExtension);
   }
 
-  /// تقليل كمية المنتج في السلة.
   void decreaseCartItem(ProductModel product) {
+    if (isClosed) return;
+
     final index = _currentCart.indexWhere(
           (item) => item.product.id == product.id,
     );
-
     if (index == -1) return;
 
     if (_currentCart[index].quantity > 1) {
@@ -221,32 +216,27 @@ class PosCubit extends Cubit<PosState> {
     final productIndex = _allProducts.indexWhere(
           (item) => item.id == product.id,
     );
-
     if (productIndex != -1) {
       _allProducts[productIndex] = _allProducts[productIndex].copyWith(
         stock: _allProducts[productIndex].stock + 1,
       );
     }
 
-    _emitLoaded(
-      extension: _currentExtension,
-    );
+    _emitLoaded(extension: _currentExtension);
   }
 
-  /// حذف المنتج بالكامل من السلة.
   void removeFromCart(ProductModel product) {
+    if (isClosed) return;
+
     final index = _currentCart.indexWhere(
           (item) => item.product.id == product.id,
     );
-
     if (index == -1) return;
 
     final quantityToRemove = _currentCart[index].quantity;
-
     final productIndex = _allProducts.indexWhere(
           (item) => item.id == product.id,
     );
-
     if (productIndex != -1) {
       _allProducts[productIndex] = _allProducts[productIndex].copyWith(
         stock: _allProducts[productIndex].stock + quantityToRemove,
@@ -254,13 +244,9 @@ class PosCubit extends Cubit<PosState> {
     }
 
     _currentCart.removeAt(index);
-
-    _emitLoaded(
-      extension: _currentExtension,
-    );
+    _emitLoaded(extension: _currentExtension);
   }
 
-  /// النشاط الحالي الموجود داخل الـ State.
   BusinessExtension? get _currentExtension {
     final currentState = state;
     if (currentState is PosLoaded) return currentState.extension;
@@ -268,33 +254,28 @@ class PosCubit extends Cubit<PosState> {
     if (currentState is PosSubmitting) return currentState.extension;
     if (currentState is PosSuccess) return currentState.extension;
     if (currentState is PosError) return currentState.extension;
-    return null;
+    return _mapActivityToExtension(_currentActivity ?? _inventoryCubit.activityName);
   }
 
-  /// تنفيذ الدفع باستخدام طريقة الدفع المحددة.
   bool _isCheckingOut = false;
 
-  /// تنفيذ الدفع مع منع تكرار الطلب من نفس الـ Cubit.
   Future<void> checkoutWithMethod(PaymentMethod method) async {
-    if (_isCheckingOut || _currentCart.isEmpty) return;
+    if (_isCheckingOut || _currentCart.isEmpty || isClosed) return;
 
     _isCheckingOut = true;
-
     final paymentType = method.name;
     final finalTotal = _calculatedFinalTotal;
     final extension = _currentExtension;
-
-    // نأخذ نسخة من السلة حتى لا تتغير بيانات الفاتورة أثناء التنفيذ.
     final invoiceItems = List<CartItemModel>.from(_currentCart);
 
     emit(PosSubmitting(extension: extension));
 
     try {
-      // 1. حفظ الفاتورة على السيرفر.
       final success = await _posService.saveInvoice(
         invoiceItems,
         paymentType,
       );
+      if (isClosed) return;
 
       if (!success) {
         emit(
@@ -303,15 +284,10 @@ class PosCubit extends Cubit<PosState> {
             extension: extension,
           ),
         );
-
         return;
       }
 
-      // 2. الحفظ نجح: نفرغ السلة فورًا لمنع إعادة إرسال نفس الفاتورة.
       _currentCart.clear();
-
-      // 3. الطباعة عملية منفصلة عن حفظ الفاتورة.
-      var printFailed = false;
 
       try {
         await InvoicePdfHelper.generateAndPrintReceipt(
@@ -319,65 +295,40 @@ class PosCubit extends Cubit<PosState> {
           finalTotal,
           paymentType,
         );
-      } catch (e) {
-        printFailed = true;
+      } catch (_) {
+        // فشل الطباعة لا يوقف إتمام الفاتورة
       }
+      if (isClosed) return;
 
-      // 4. إصدار حالة نجاح الحفظ، مع توضيح فشل الطباعة إن حدث.
-      emit(
-        PosSuccess(
-          extension: extension,
-        ),
-      );
+      emit(PosSuccess(extension: extension));
 
-      // 5. تحديث المخزون بشكل مستقل.
       try {
         await fetchInventoryProducts(extension: extension);
-      } catch (e) {
-        // فشل تحديث المخزون لا يعني فشل حفظ الفاتورة.
+      } catch (_) {
+        // فشل تحديث المخزون لا يوقف نجاح الفاتورة
       }
     } catch (e) {
-      emit(
-        PosError(
-          e.toString(),
-          extension: extension,
-        ),
-      );
+      if (isClosed) return;
+      emit(PosError(e.toString(), extension: extension));
     } finally {
       _isCheckingOut = false;
     }
   }
 
-  /// البحث مع تقنية الـ Debounce
   void searchProducts(String query) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (isClosed) return;
       _currentSearchQuery = query;
-      _emitFilteredProducts();
+      _emitLoaded(extension: activeExtension);
     });
   }
 
-  void _emitFilteredProducts() {
-    _emitLoaded(extension: activeExtension);
-  }
-
-  /// دالة لاستخراج نوع النشاط من الـ BusinessExtension
-  String _resolveActivityType(BusinessExtension extension) {
-    if (extension is PharmacyExtension) return 'pharmacy';
-    if (extension is RestaurantExtension) return 'restaurant';
-    return extension.extensionName.toLowerCase();
-  }
-
-  /// معرفة كمية منتج معين داخل السلة.
   int getQuantityInCart(ProductModel product) {
     final item = _currentCart.firstWhere(
           (item) => item.product.id == product.id,
-      orElse: () => CartItemModel(
-        product: product,
-        quantity: 0,
-      ),
+      orElse: () => CartItemModel(product: product, quantity: 0),
     );
-
     return item.quantity;
   }
 }

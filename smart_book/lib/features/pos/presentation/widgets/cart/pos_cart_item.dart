@@ -1,8 +1,4 @@
-import 'package:flutter/material.dart';
-import '../../../data/models/cart_item_model.dart';
-import 'pos_item_info.dart';
-import 'pos_item_quantity_controls.dart';
-import 'pos_item_subtotal.dart';
+import 'package:smart_book/features/pos/auth_exports.dart';
 
 class POSCartItem extends StatelessWidget {
   final CartItemModel item;
@@ -25,7 +21,7 @@ class POSCartItem extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 5,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
         border: Border.all(color: Colors.grey.shade100),
       ),
@@ -35,10 +31,12 @@ class POSCartItem extends StatelessWidget {
             flex: 3,
             child: POSItemInfo(item: item),
           ),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: POSQuantityControls(product: item.product),
           ),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: POSItemSubtotal(item: item),

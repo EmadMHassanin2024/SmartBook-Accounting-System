@@ -5,13 +5,12 @@ class POSScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentActivityType = context.read<SystemConfigurationCubit>()
-        .state.settings.activeBusinessModule.name;
-
     return BlocListener<PosCubit, PosState>(
-      listenWhen: (_, current) =>
-      current is PosError || current is PosSuccess,
+
+      listenWhen: (previous, current) =>
+      previous != current && (current is PosError || current is PosSuccess),
       listener: (context, state) {
+        if (!context.mounted) return;
         if (state is PosError) {
           SnackbarHelper.showError(state.message);
         } else if (state is PosSuccess) {
@@ -23,34 +22,26 @@ class POSScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.backgroundLight,
         appBar: AppBar(
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppText(
-                textKey: LanguageKeys.activity,
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Text(
-                ': $currentActivityType',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-
-                    actions: [
-            IconButton(
-              icon: const Icon(Icons.tune),
-              tooltip: LanguageKeys.systemSettings,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const SystemConfigurationScreen(),
+          title: BlocBuilder<InventoryCubit, InventoryState>(
+            builder: (context,currentState) {
+              final String? activityName = context.read<InventoryCubit>() .activityName;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppText(
+                    textKey: LanguageKeys.activity,
+                    style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
                   ),
-                );
-              },
-            ),
-          ],
+                  AppText.raw(
+                    ': $activityName',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
         body: const POSResponsiveLayout(),
       ),

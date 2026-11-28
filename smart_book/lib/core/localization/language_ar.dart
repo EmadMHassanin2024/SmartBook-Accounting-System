@@ -105,6 +105,8 @@ class LanguageAR {
   static const String deleteKeyAR  = 'حذف';
   static const String businessModuleKeyAR = 'النشاط التابع له الصنف';
   static const String  savedSuccessfullyKeyAR = 'تم الحفظ بنجاح';
+  static const String remainingKeyAR = 'المتبقي';
+  static const String unnamedProductKeyAR = 'منتج بدون اسم';
 
 
 

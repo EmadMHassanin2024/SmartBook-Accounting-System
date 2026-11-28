@@ -47,19 +47,22 @@ class PosRepository {
 
   // 2. جلب جميع المنتجات
   Future<List<ProductModel>> getAllProducts() async {
-    final String token = await AuthService.getToken(); // 💡 جلب التوكين داخلياً
+    await AuthService.getToken();
     try {
-      final response = await BaseApiService.getRequest('Products' );
-      if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => ProductModel.fromJson(json)).toList();
-      }
-      throw Exception("فشل جلب المنتجات");
+      final dynamic data = await BaseApiService.getRequest('Products');
+      final List<dynamic> list = data is List<dynamic>
+          ? data
+          : (data is Map<String, dynamic> && data['data'] is List<dynamic>
+          ? data['data'] as List<dynamic>
+          : throw Exception('صيغة بيانات المنتجات غير متوقعة'));
+
+      return list
+          .map((json) => ProductModel.fromJson(json as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       throw Exception("خطأ أثناء جلب المنتجات: $e");
     }
   }
-
   // 3. جلب الفواتير
   Future<List<dynamic>> getAllInvoices() async {
     final String token = await AuthService.getToken(); // 💡 جلب التوكين داخلياً

@@ -3,7 +3,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-import '../../pos/models/cart_item_model.dart';
+import '../../pos/data/models/cart_item_model.dart';
+
 
 class InvoicePdfHelper {
   static Future<void> generateAndPrintReceipt(List<CartItemModel> cartItems, double total, String paymentType) async {

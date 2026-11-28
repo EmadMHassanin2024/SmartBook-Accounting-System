@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/localization/language_keys.dart';
+import 'package:smart_book/features/pos/auth_exports.dart';
 
 /// شاشة التحميل العامة (تحميل بيانات المنتجات – تحميل السلة – إلخ)
 class POSLoadingView extends StatelessWidget {
@@ -20,8 +19,8 @@ class POSLoadingView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            LanguageKeys.loadingMessage,
+          AppText(
+            textKey: LanguageKeys.loadingMessage,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade700,
@@ -53,8 +52,8 @@ class POSSubmittingView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            LanguageKeys.submittingMessage,
+          AppText(
+            textKey: LanguageKeys.submittingMessage,
             style: TextStyle(
               fontSize: 15,
               color: Colors.green.shade700,

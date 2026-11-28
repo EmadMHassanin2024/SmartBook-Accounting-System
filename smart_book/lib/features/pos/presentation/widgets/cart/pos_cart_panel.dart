@@ -1,23 +1,42 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
 
-
 class POSDesktopCartPanel extends StatelessWidget {
   const POSDesktopCartPanel({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PosCubit, PosState>(
+    return BlocConsumer<PosCubit, PosState>(
+      listenWhen: (previous, current) {
+        if (current is! PosError) return false;
+        if (previous is PosError) {
+          return previous.message != current.message;
+        }
+        return true;
+      },
+      listener: (context, state) {
+        if (!context.mounted || state is! PosError) return;
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            content: AppText.raw(
+              state.message,
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
       buildWhen: _shouldRebuild,
       builder: (context, state) {
-
-
         if (state is PosInitial || state is PosLoadingProducts) {
           return const Center(child: CircularProgressIndicator());
         }
 
         if (state is PosError) {
           return Center(
-            child: Text(
+            child: AppText.raw(
               state.message,
               style: const TextStyle(color: Colors.red, fontSize: 16),
             ),
@@ -26,15 +45,14 @@ class POSDesktopCartPanel extends StatelessWidget {
 
         if (state is PosLoaded) {
           final cartItems = state.cartItems;
-          final activeExtension = state.extension;
 
           return Column(
             children: [
               // عنوان الفاتورة
               Container(
                 padding: const EdgeInsets.all(16),
-                child: const Text(
-                  LanguageKeys.newInvoice,
+                child: const AppText(
+                  textKey: LanguageKeys.newInvoice,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -42,23 +60,12 @@ class POSDesktopCartPanel extends StatelessWidget {
                 ),
               ),
 
-              // أزرار الـ extension
-              if (activeExtension != null && cartItems.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: activeExtension.buildCartExtraActions(
-                      cartItems.first,
-                    ),
-                  ),
-                ),
-
               // قائمة السلة
               Expanded(
                 child: cartItems.isEmpty
                     ? const Center(
-                  child: Text(
-                    LanguageKeys.emptyCart,
+                  child: AppText(
+                    textKey: LanguageKeys.emptyCart,
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                 )
@@ -86,30 +93,24 @@ class POSDesktopCartPanel extends StatelessWidget {
   }
 }
 
-/// ------------------------------------------------------
-///                BUILD WHEN (REBUILD LOGIC)
-/// ------------------------------------------------------
-
 bool _shouldRebuild(PosState previous, PosState current) {
-  // إذا تغير نوع الحالة (Initial → Loaded أو Loaded → Error)
   if (previous.runtimeType != current.runtimeType) return true;
 
-  // مقارنة دقيقة لحالة Loaded فقط
-  if (previous is PosLoaded && current is PosLoaded) {
-    // إذا تغير الـ extension
-    if (previous.extension != current.extension) return true;
+  if (previous is PosError && current is PosError) {
+    return previous.message != current.message;
+  }
 
-    // إذا تغير عدد عناصر السلة
+  if (previous is PosLoaded && current is PosLoaded) {
     if (previous.cartItems.length != current.cartItems.length) return true;
 
-    // مقارنة دقيقة لكل عنصر في السلة
     for (int i = 0; i < previous.cartItems.length; i++) {
       final oldItem = previous.cartItems[i];
       final newItem = current.cartItems[i];
 
-      // تغيّر الكمية أو تغيّر المنتج نفسه
       if (oldItem.quantity != newItem.quantity ||
-          oldItem.product.id != newItem.product.id) {
+          oldItem.product.id != newItem.product.id ||
+          oldItem.product.price != newItem.product.price ||
+          oldItem.product.name != newItem.product.name) {
         return true;
       }
     }

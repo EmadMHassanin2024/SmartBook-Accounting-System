@@ -11,30 +11,43 @@ class InventoryCubit extends Cubit<InventoryState> {
   List<ProductModel> _allProducts = [];
   String _currentCategory = LanguageKeys.allCategoryKey;
   String _currentQuery = "";
+  String? _activityName;
+
+  String? get activityName => _activityName;
 
   InventoryCubit() : super(InventoryInitial());
 
   Future<void> initialize() async {
     try {
-    final configRepo = sl<SystemConfigurationRepository>();
-    final settings = await configRepo.loadConfiguration();
-    final activeModule = settings.activeBusinessModule.name;
+      final configRepo = sl<SystemConfigurationRepository>();
+      final settings = await configRepo.loadConfiguration();
+      final activeModule = settings.activeBusinessModule.name;
+      _activityName = activeModule.trim().isNotEmpty ? activeModule.trim() : null;
 
-    await fetchProducts(businessModule: activeModule);
-
-  } catch (_) {
-
-  await fetchProducts();
+      debugPrint('🏷️ InventoryCubit.initialize -> _activityName: $_activityName');
+      if (isClosed) return;
+      await fetchProducts(businessModule: activeModule);
+    } catch (e) {
+      debugPrint('⚠️ InventoryCubit.initialize error: $e, _activityName: $_activityName');
+      if (isClosed) return;
+      await fetchProducts();
+    }
   }
-}
 
   Future<void> fetchProducts({String? businessModule}) async {
+    if (businessModule != null && businessModule.trim().isNotEmpty) {
+      _activityName = businessModule.trim();
+    }
+    debugPrint('📦 InventoryCubit.fetchProducts -> _activityName: $_activityName, businessModule: $businessModule');
+    if (isClosed) return;
     emit(InventoryLoading());
     try {
-      // تم تصحيح activeModule إلى businessModule المُتمرر للدالة بنجاح
-      _allProducts = await _productService.fetchProducts(businessModule: businessModule);
+      _allProducts =
+      await _productService.fetchProducts(businessModule: businessModule);
+      if (isClosed) return;
       _applyFilters();
     } catch (e) {
+      if (isClosed) return;
       emit(InventoryError(e.toString()));
     }
   }
@@ -72,14 +85,11 @@ class InventoryCubit extends Cubit<InventoryState> {
         .replaceAll('ى', 'ي');
   }
 
-
-
   void _applyFilters() {
+    if (isClosed) return;
     List<ProductModel> activityProducts = List.from(_allProducts);
-    // نبدأ دائماً من القائمة الكاملة عند البحث أو الفلترة
     List<ProductModel> results = List.from(_allProducts);
 
-    // 1. أولاً: تطبيق البحث إذا كان هناك نص مدخل (البحث يجب أن يكون شاملاً لكل المنتجات أو ضمن النطاق العام)
     if (_currentQuery.isNotEmpty) {
       final searchLabel = _normalizeArabic(_currentQuery.trim());
       results = results.where((product) {
@@ -90,7 +100,6 @@ class InventoryCubit extends Cubit<InventoryState> {
       }).toList();
     }
 
-    // 2. ثانياً: تطبيق فلترة الفئة على النتائج (سواء كنت تبحث أو تعرض الكل)
     if (_currentCategory == LanguageKeys.expiredCategoryKey) {
       results = results.where((p) => p.stock <= 0).toList();
     } else if (_currentCategory == LanguageKeys.lowStockCategoryKey) {
@@ -99,9 +108,9 @@ class InventoryCubit extends Cubit<InventoryState> {
           .toList();
     }
 
-    // إصدار الحالة الجديدة لتحديث واجهة المستخدم
     emit(_buildLoadedState(results, activityProducts));
   }
+
   void filterProducts(String query) {
     _currentQuery = query;
     _applyFilters();
@@ -113,22 +122,29 @@ class InventoryCubit extends Cubit<InventoryState> {
   }
 
   void changeActivityType(dynamic activityType) {
+    if (activityType != null) {
+      final value = activityType.toString().trim();
+      _activityName = value.isNotEmpty ? value : _activityName;
+    }
     _currentCategory = LanguageKeys.allCategoryKey;
     _currentQuery = "";
     _applyFilters();
   }
 
   Future<void> deleteProduct(int productId) async {
+    if (isClosed) return;
     emit(DeleteProductLoading(productId));
     try {
       await _productService.deleteProduct(productId);
+      if (isClosed) return;
       _allProducts.removeWhere((p) => p.id == productId);
 
-      emit(DeleteProductSuccess("تم حذف الصنف بنجاح"));
-      _applyFilters(); // لإعادة عرض القائمة المحدثة بعد الحذف
+      emit(const DeleteProductSuccess("تم حذف الصنف بنجاح"));
+      _applyFilters();
     } catch (e) {
+      if (isClosed) return;
       emit(DeleteProductError(e.toString()));
-      _applyFilters(); // مهم جداً: لإبقاء القائمة معروضة وعدم إخفائها عند فشل الحذف
+      _applyFilters();
     }
   }
 

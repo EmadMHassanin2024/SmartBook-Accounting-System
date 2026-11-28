@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import '../../../data/models/cart_item_model.dart';
+import 'package:smart_book/features/pos/auth_exports.dart';
 
 class POSItemInfo extends StatelessWidget {
   final CartItemModel item;
@@ -8,12 +7,26 @@ class POSItemInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final productName = item.product.name;
+    final price = item.product.price ?? 0.0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          item.product.name ?? "منتج بدون اسم",
+        productName.trim().isNotEmpty
+            ? AppText.raw(
+          productName,
           style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        )
+            :  const AppText(
+          textKey: LanguageKeys.unnamedProductKey,
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
@@ -22,9 +35,12 @@ class POSItemInfo extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
-        Text(
-          "${(item.product.price ?? 0.0).toStringAsFixed(2)} ر.س",
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+        AppText.raw(
+          '${price.toStringAsFixed(2)} ر.س',
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.grey.shade600,
+          ),
         ),
       ],
     );

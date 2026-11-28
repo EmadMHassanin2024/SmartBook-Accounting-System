@@ -1,10 +1,6 @@
+import 'package:smart_book/features/pos/auth_exports.dart';
 
-import 'package:smart_book/features/auth/auth_exports.dart';
-
-import '../../../../../core/localization/language_keys.dart';
 import '../../../../../core/widgets/confirm_dialog.dart';
-import '../../../data/models/cart_item_model.dart';
-import '../../../logic/pos_cubit.dart';
 
 class POSItemSubtotal extends StatelessWidget {
   final CartItemModel item;
@@ -21,8 +17,8 @@ class POSItemSubtotal extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           transitionBuilder: (child, animation) =>
               FadeTransition(opacity: animation, child: child),
-          child: Text(
-            "${item.subTotal.toStringAsFixed(2)} ر.س",
+          child: AppText.raw(
+            '${item.subTotal.toStringAsFixed(2)} ر.س',
             key: ValueKey(item.subTotal),
             style: const TextStyle(
               fontSize: 13,
@@ -44,6 +40,7 @@ class POSItemSubtotal extends StatelessWidget {
                 message: LanguageKeys.confirmDeleteMessage,
               );
 
+              if (!context.mounted) return;
               if (confirm) {
                 context.read<PosCubit>().removeFromCart(item.product);
               }
@@ -54,8 +51,8 @@ class POSItemSubtotal extends StatelessWidget {
               children: [
                 Icon(Icons.delete, color: AppColors.errorRed, size: 14),
                 SizedBox(width: 4),
-                Text(
-                  LanguageKeys.delete,
+                AppText(
+                  textKey: LanguageKeys.delete,
                   style: TextStyle(
                     color: AppColors.errorRed,
                     fontSize: 11,

@@ -1,29 +1,23 @@
 
 import 'package:smart_book/features/pos/auth_exports.dart';
-import 'package:smart_book/features/pos/presentation/widgets/products/pos_product_card.dart';
 
 class POSProductGrid extends StatelessWidget {
-  const POSProductGrid({super.key});
+  final double bottomPadding;
+  const POSProductGrid({super.key,
+    this.bottomPadding = 12.0,});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // حقل البحث يرسل مباشرة للكيوبت الذي يتولى الـ Debounce
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: LanguageKeys.searchProductHint,
-              prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+          child:AppSearchBar(
+            hintText: LanguageKeys.searchProductHint,
             onChanged: (query) {
               context.read<PosCubit>().searchProducts(query);
-            },
-          ),
+    },
+    ),
         ),
 
         Expanded(
@@ -31,6 +25,9 @@ class POSProductGrid extends StatelessWidget {
             buildWhen: (previous, current) {
               if (previous is PosLoaded && current is PosLoaded) {
                 return previous.products != current.products;
+              }
+              if (previous is PosError && current is PosError) {
+                return previous.message != current.message;
               }
               return previous.runtimeType != current.runtimeType;
             },
@@ -62,7 +59,7 @@ class POSProductGrid extends StatelessWidget {
 
                 return GridView.builder(
                   padding: const EdgeInsets.all(12),
-                  cacheExtent: 300,
+
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 220,
                     childAspectRatio: 0.82,

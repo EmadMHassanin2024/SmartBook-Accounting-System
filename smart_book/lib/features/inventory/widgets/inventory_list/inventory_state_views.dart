@@ -45,7 +45,7 @@ class InventoryStateViews extends StatelessWidget {
               const SizedBox(height: 8),
 
               // 2. شريط البحث يظل ظاهراً وثابتاً دائماً لا يختفي أبداً
-              InventorySearchBar(
+              AppSearchBar(
                 onChanged: (value) => cubit.filterProducts(value),
                 onFilterTap: onOpenFilters,
               ),

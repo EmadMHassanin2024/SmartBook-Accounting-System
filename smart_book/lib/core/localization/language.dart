@@ -101,6 +101,13 @@ class AppLanguages {
       LanguageKeys. deleteKey : LanguageAR.  deleteKeyAR ,
       LanguageKeys. businessModuleKey : LanguageAR. businessModuleKeyAR ,
       LanguageKeys. savedSuccessfullyKey : LanguageAR.savedSuccessfullyKeyAR ,
+      LanguageKeys. remainingKey : LanguageAR.remainingKeyAR ,
+      LanguageKeys. unnamedProductKey : LanguageAR.unnamedProductKeyAR,
+
+
+
+
+
 
 
 
@@ -202,6 +209,9 @@ class AppLanguages {
       LanguageKeys. deleteKey : LanguageEN. deleteKeyEN ,
       LanguageKeys. businessModuleKey : LanguageEN. businessModuleKeyEN ,
       LanguageKeys. savedSuccessfullyKey : LanguageEN.savedSuccessfullyKeyEN,
+  LanguageKeys. unnamedProductKey : LanguageEN.unnamedProductKeyEN,
+
+
 
 
     },
