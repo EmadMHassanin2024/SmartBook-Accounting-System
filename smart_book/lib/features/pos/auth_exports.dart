@@ -26,8 +26,6 @@ export  '../system_config/data/models/ business_module.dart';
 export  '../system_config/data/models/system_settings_model.dart';
 
 
-export  './business_extension/pharmacy/pharmacy_extension.dart';
-export  './business_extension/restaurant/restaurant_extension.dart';
 
 export  './core/PaymentMethod.dart';
 export  './core/business_extension.dart';

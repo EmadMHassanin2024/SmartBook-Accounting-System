@@ -1,8 +1,4 @@
-
 import 'package:smart_book/features/pos/auth_exports.dart';
-
-
-
 
 class PosCubit extends Cubit<PosState> {
   final PosRepository _posService;
@@ -15,11 +11,10 @@ class PosCubit extends Cubit<PosState> {
   final List<CartItemModel> _currentCart = [];
   List<ProductModel> _allProducts = [];
   String _currentSearchQuery = '';
+  bool _isCheckingOut = false;
 
   String? get activeActivityName =>
       _inventoryCubit.activityName ?? _currentActivity;
-
-  BusinessExtension? get activeExtension => _currentExtension;
 
   PosCubit(this._posService, this._inventoryCubit) : super(PosInitial()) {
     _inventorySubscription = _inventoryCubit.stream.listen((invState) {
@@ -44,21 +39,19 @@ class PosCubit extends Cubit<PosState> {
       _currentActivity = activity.trim();
     }
 
-    final extension = _mapActivityToExtension(_currentActivity);
-
     if (invState is InventoryLoading) {
-      emit(PosLoadingProducts(extension: extension));
+      emit(const PosLoadingProducts());
       return;
     }
 
     if (invState is InventoryError) {
-      emit(PosError(invState.message, extension: extension));
+      emit(PosError(invState.message));
       return;
     }
 
     if (invState is InventoryLoaded) {
       _allProducts = List<ProductModel>.from(invState.allProducts);
-      _emitLoaded(extension: extension);
+      _emitLoaded();
     }
   }
 
@@ -71,8 +64,7 @@ class PosCubit extends Cubit<PosState> {
       return;
     }
 
-    final extension = _mapActivityToExtension(_inventoryCubit.activityName);
-    emit(PosLoadingProducts(extension: extension));
+    emit(const PosLoadingProducts());
 
     try {
       await _inventoryCubit.initialize();
@@ -80,16 +72,8 @@ class PosCubit extends Cubit<PosState> {
       _syncFromInventory(_inventoryCubit.state);
     } catch (e) {
       if (isClosed) return;
-      emit(PosError(e.toString(), extension: extension));
+      emit(PosError(e.toString()));
     }
-  }
-
-  BusinessExtension? _mapActivityToExtension(String? activity) {
-    final normalized = activity?.trim().toLowerCase();
-    if (normalized == null || normalized.isEmpty) return null;
-    if (normalized == 'pharmacy') return PharmacyExtension();
-    if (normalized == 'restaurant') return RestaurantExtension();
-    return null;
   }
 
   /// المنتجات المتاحة للبيع حسب النشاط المعتمد من المخزون والكمية المتوفرة.
@@ -119,7 +103,7 @@ class PosCubit extends Cubit<PosState> {
     return double.parse(withVat.toStringAsFixed(2));
   }
 
-  void _emitLoaded({BusinessExtension? extension}) {
+  void _emitLoaded() {
     if (isClosed) return;
 
     final total = _calculatedFinalTotal;
@@ -136,7 +120,11 @@ class PosCubit extends Cubit<PosState> {
     if (_currentSearchQuery.trim().isNotEmpty) {
       final q = _currentSearchQuery.trim().toLowerCase();
       productsToEmit = productsToEmit
-          .where((product) => product.name.toLowerCase().contains(q))
+          .where(
+            (product) =>
+        product.name.toLowerCase().contains(q) ||
+            product.barcode.toLowerCase().contains(q),
+      )
           .toList();
     }
 
@@ -145,12 +133,11 @@ class PosCubit extends Cubit<PosState> {
         cartItems: copiedCartItems,
         products: productsToEmit,
         total: total,
-        extension: extension ?? _currentExtension,
       ),
     );
   }
 
-  Future<void> fetchInventoryProducts({BusinessExtension? extension}) async {
+  Future<void> fetchInventoryProducts() async {
     if (isClosed) return;
     await _inventoryCubit.fetchProducts(
       businessModule: _currentActivity ?? _inventoryCubit.activityName,
@@ -192,7 +179,7 @@ class PosCubit extends Cubit<PosState> {
       stock: _allProducts[productIndex].stock - 1,
     );
 
-    _emitLoaded(extension: _currentExtension);
+    _emitLoaded();
   }
 
   void decreaseCartItem(ProductModel product) {
@@ -222,7 +209,7 @@ class PosCubit extends Cubit<PosState> {
       );
     }
 
-    _emitLoaded(extension: _currentExtension);
+    _emitLoaded();
   }
 
   void removeFromCart(ProductModel product) {
@@ -244,20 +231,8 @@ class PosCubit extends Cubit<PosState> {
     }
 
     _currentCart.removeAt(index);
-    _emitLoaded(extension: _currentExtension);
+    _emitLoaded();
   }
-
-  BusinessExtension? get _currentExtension {
-    final currentState = state;
-    if (currentState is PosLoaded) return currentState.extension;
-    if (currentState is PosLoadingProducts) return currentState.extension;
-    if (currentState is PosSubmitting) return currentState.extension;
-    if (currentState is PosSuccess) return currentState.extension;
-    if (currentState is PosError) return currentState.extension;
-    return _mapActivityToExtension(_currentActivity ?? _inventoryCubit.activityName);
-  }
-
-  bool _isCheckingOut = false;
 
   Future<void> checkoutWithMethod(PaymentMethod method) async {
     if (_isCheckingOut || _currentCart.isEmpty || isClosed) return;
@@ -265,10 +240,9 @@ class PosCubit extends Cubit<PosState> {
     _isCheckingOut = true;
     final paymentType = method.name;
     final finalTotal = _calculatedFinalTotal;
-    final extension = _currentExtension;
     final invoiceItems = List<CartItemModel>.from(_currentCart);
 
-    emit(PosSubmitting(extension: extension));
+    emit(const PosSubmitting());
 
     try {
       final success = await _posService.saveInvoice(
@@ -278,12 +252,8 @@ class PosCubit extends Cubit<PosState> {
       if (isClosed) return;
 
       if (!success) {
-        emit(
-          PosError(
-            'فشل حفظ الفاتورة، يرجى المحاولة مجددًا',
-            extension: extension,
-          ),
-        );
+        emit(const PosError('فشل حفظ الفاتورة، يرجى المحاولة مجددًا'));
+        _emitLoaded();
         return;
       }
 
@@ -300,16 +270,17 @@ class PosCubit extends Cubit<PosState> {
       }
       if (isClosed) return;
 
-      emit(PosSuccess(extension: extension));
+      emit(const PosSuccess());
 
       try {
-        await fetchInventoryProducts(extension: extension);
+        await fetchInventoryProducts();
       } catch (_) {
         // فشل تحديث المخزون لا يوقف نجاح الفاتورة
       }
     } catch (e) {
       if (isClosed) return;
-      emit(PosError(e.toString(), extension: extension));
+      emit(PosError(e.toString()));
+      _emitLoaded();
     } finally {
       _isCheckingOut = false;
     }
@@ -320,7 +291,7 @@ class PosCubit extends Cubit<PosState> {
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
       if (isClosed) return;
       _currentSearchQuery = query;
-      _emitLoaded(extension: activeExtension);
+      _emitLoaded();
     });
   }
 
