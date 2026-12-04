@@ -5,10 +5,11 @@ class POSScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<PosCubit, PosState>(
+    final String? activityName = context.read<InventoryCubit>().activityName;
 
+    return BlocListener<PosCubit, PosState>(
       listenWhen: (previous, current) =>
-     (current is PosError || current is PosSuccess),
+      current is PosError || current is PosSuccess,
       listener: (context, state) {
         if (!context.mounted) return;
         if (state is PosError) {
@@ -22,25 +23,21 @@ class POSScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.backgroundLight,
         appBar: AppBar(
-          title: BlocBuilder<InventoryCubit, InventoryState>(
-            builder: (context,currentState) {
-              final String? activityName = context.read<InventoryCubit>() .activityName;
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const AppText(
-                    textKey: LanguageKeys.activity,
-                    style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  AppText.raw(
-                    ': $activityName',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              );
-            },
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppText(
+                textKey: LanguageKeys.activity,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+             SmartText(
+                ': ${activityName ?? ''}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
           ),
         ),
         body: const POSResponsiveLayout(),
