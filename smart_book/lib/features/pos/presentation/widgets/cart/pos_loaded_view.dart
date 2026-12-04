@@ -1,3 +1,5 @@
+//رسالة السلة الفارغة
+import 'package:flutter/rendering.dart';
 import 'package:smart_book/features/pos/auth_exports.dart';
 
 class POSLoadedView extends StatelessWidget {
@@ -23,7 +25,8 @@ class POSLoadedView extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             itemCount: cartItems.length,
-            cacheExtent: 300,
+
+            scrollCacheExtent: const ScrollCacheExtent.pixels(300),
             itemBuilder: (context, index) {
               final item = cartItems[index];
 

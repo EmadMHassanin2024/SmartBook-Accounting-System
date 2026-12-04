@@ -1,4 +1,5 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
+import 'package:smart_book/features/pos/presentation/widgets/cart/pos_quantity_controls.dart';
 
 class POSCartItem extends StatelessWidget {
   final CartItemModel item;

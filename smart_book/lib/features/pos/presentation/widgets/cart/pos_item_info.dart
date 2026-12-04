@@ -8,39 +8,33 @@ class POSItemInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final productName = item.product.name;
-    final price = item.product.price ?? 0.0;
+    final price = item.product.price;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         productName.trim().isNotEmpty
-            ? AppText.raw(
+            ? SmartText(
           productName,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          style: const TextStyle(color: Colors.black87),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         )
-            :  const AppText(
+            : const AppText(
           textKey: LanguageKeys.unnamedProductKey,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          style: TextStyle(color: Colors.black87),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
-        AppText.raw(
+        SmartText(
           '${price.toStringAsFixed(2)} ر.س',
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey.shade600,
-          ),
+          fontSize: 11,
+          style: TextStyle(color: Colors.grey.shade600),
         ),
       ],
     );

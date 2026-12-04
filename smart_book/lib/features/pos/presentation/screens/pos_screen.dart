@@ -8,7 +8,7 @@ class POSScreen extends StatelessWidget {
     return BlocListener<PosCubit, PosState>(
 
       listenWhen: (previous, current) =>
-      previous != current && (current is PosError || current is PosSuccess),
+     (current is PosError || current is PosSuccess),
       listener: (context, state) {
         if (!context.mounted) return;
         if (state is PosError) {

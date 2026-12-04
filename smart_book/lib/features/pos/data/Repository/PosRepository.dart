@@ -1,4 +1,4 @@
-// lib/features/pos/data/repositories/pos_repository.dart
+
 import 'dart:convert';
 import '../../../../../../../core/network/base_api_service.dart';
 
@@ -18,10 +18,9 @@ class PosRepository {
 
     final String token = await AuthService.getToken();
 
-    // حساب الإجماليات محلياً لتتوافق مع الـ DTO
-    double subTotal = cartItems.fold(0.0, (sum, item) => sum + item.subTotal);
-    double vatAmount = subTotal * 0.15;
-    double totalAmount = subTotal + vatAmount;
+    final double subTotal = cartItems.fold<double>(0.0, (sum, item) => sum + item.subTotal);
+    final double vatAmount = cartItems.fold<double>(0.0, (sum, item) => sum + item.vatAmount,);
+    final double totalAmount = subTotal + vatAmount;
 
     final Map<String, dynamic> requestBody = {
       "invoiceDate": DateTime.now().toIso8601String(),
@@ -38,10 +37,12 @@ class PosRepository {
     };
 
     try {
-      final response = await BaseApiService.postRequest('Pos/save-invoice', requestBody);
+      final response = await BaseApiService.postRequest(
+          'Pos/save-invoice',
+          requestBody);
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
-      return false;
+      throw Exception('خطأ أثناء حفظ الفاتورة: $e');
     }
   }
 

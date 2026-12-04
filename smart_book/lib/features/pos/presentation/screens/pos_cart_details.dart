@@ -3,6 +3,7 @@ import 'package:smart_book/features/pos/auth_exports.dart';
 
 import '../widgets/cart/pos_loaded_view.dart';
 import '../widgets/cart/pos_loading_view.dart';
+import '../widgets/cart/pos_submitting_view.dart';
 
 class POSCartDetailsScreen extends StatelessWidget {
   const POSCartDetailsScreen({super.key});

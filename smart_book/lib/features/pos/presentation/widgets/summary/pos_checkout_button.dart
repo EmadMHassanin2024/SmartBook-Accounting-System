@@ -1,4 +1,5 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
+import 'package:smart_book/features/pos/presentation/widgets/summary/pos_payment_sheet_launcher.dart';
 
 class POSCheckoutButton extends StatelessWidget {
   final double totalAmount;
@@ -8,14 +9,19 @@ class POSCheckoutButton extends StatelessWidget {
     required this.totalAmount,
   });
 
+  bool _shouldRebuildSubmitting(PosState previous, PosState current) {
+    final wasSubmitting = previous is PosSubmitting;
+    final isSubmittingNow = current is PosSubmitting;
+    return wasSubmitting != isSubmittingNow;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 48,
       child: BlocBuilder<PosCubit, PosState>(
-        buildWhen: (previous, current) =>
-        (previous is PosSubmitting) != (current is PosSubmitting),
+        buildWhen: _shouldRebuildSubmitting,
         builder: (context, state) {
           final isSubmitting = state is PosSubmitting;
           final isDisabled = isSubmitting || totalAmount <= 0;
@@ -29,10 +35,10 @@ class POSCheckoutButton extends StatelessWidget {
             ),
             onPressed: isDisabled
                 ? null
-                : () {
-              if (!context.mounted) return;
-              _openPaymentSheet(context);
-            },
+                : () => POSPaymentSheetLauncher.open(
+              context: context,
+              totalAmount: totalAmount,
+            ),
             child: isSubmitting
                 ? const SizedBox(
               width: 22,
@@ -51,25 +57,6 @@ class POSCheckoutButton extends StatelessWidget {
               ),
             ),
           );
-        },
-      ),
-    );
-  }
-
-  void _openPaymentSheet(BuildContext context) {
-    if (!context.mounted) return;
-    final posCubit = context.read<PosCubit>();
-
-    // فتح نافذة الدفع السفلية وتمرير الإجمالي ودالة إتمام الدفع عبر PosCubit
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => PaymentBottomSheet(
-        totalAmount: totalAmount,
-        onConfirmPayment: (PaymentMethod method) {
-          posCubit.checkoutWithMethod(method);
         },
       ),
     );

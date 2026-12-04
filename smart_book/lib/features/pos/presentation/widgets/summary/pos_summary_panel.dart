@@ -1,5 +1,6 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
 import 'package:smart_book/features/pos/presentation/widgets/summary/pos_checkout_button.dart';
+import 'package:smart_book/features/pos/presentation/widgets/summary/pos_summary_amount_row.dart';
 
 class POSSummaryPanel extends StatelessWidget {
   final double subTotal;
@@ -33,53 +34,26 @@ class POSSummaryPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _rowAmount(LanguageKeys.subTotal, subTotal),
-            _rowAmount(LanguageKeys.vatTax, vatAmount),
+            POSSummaryAmountRow(
+              labelKey: LanguageKeys.subTotal,
+              amount: subTotal,
+            ),
+            POSSummaryAmountRow(
+              labelKey: LanguageKeys.vatTax,
+              amount: vatAmount,
+            ),
             const Divider(color: AppColors.dividerColor, height: 20),
-            _rowAmount(
-              LanguageKeys.finalTotal,
-              totalAmount,
+            POSSummaryAmountRow(
+              labelKey: LanguageKeys.finalTotal,
+              amount: totalAmount,
               isTotal: true,
             ),
             const SizedBox(height: 12),
             POSCheckoutButton(
               totalAmount: totalAmount,
-
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _rowAmount(String labelKey, double amount, {bool isTotal = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: AppText(
-              textKey: labelKey,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: isTotal ? 16 : 14,
-                fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-                color: isTotal ? AppColors.textPrimary : AppColors.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          AppText.raw(
-            '${amount.toStringAsFixed(2)} ر.س',
-            style: TextStyle(
-              fontSize: isTotal ? 18 : 15,
-              fontWeight: FontWeight.bold,
-              color: isTotal ? AppColors.primaryBlue : AppColors.textPrimary,
-            ),
-          ),
-        ],
       ),
     );
   }

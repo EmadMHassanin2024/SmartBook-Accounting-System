@@ -1,7 +1,5 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
 
-import '../../../../../core/widgets/confirm_dialog.dart';
-
 class POSItemSubtotal extends StatelessWidget {
   final CartItemModel item;
 
@@ -17,14 +15,12 @@ class POSItemSubtotal extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           transitionBuilder: (child, animation) =>
               FadeTransition(opacity: animation, child: child),
-          child: AppText.raw(
+          child: SmartText(
             '${item.subTotal.toStringAsFixed(2)} ر.س',
             key: ValueKey(item.subTotal),
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryBlue,
-            ),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            style: const TextStyle(color: AppColors.primaryBlue),
           ),
         ),
 

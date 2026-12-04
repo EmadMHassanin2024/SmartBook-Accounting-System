@@ -1,8 +1,5 @@
-
-import 'package:equatable/equatable.dart';
-
 import '../../../../core/packages.dart';
-import '../../../../models/ ProductUnitModel.dart';
+import '../../../inventory/auth_exports.dart';
 
 
 class ProductModel extends Equatable {
@@ -53,7 +50,6 @@ class ProductModel extends Equatable {
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     // 1. قراءة وحدات المنتج بأمان
     final List<ProductUnitModel> units = [];
-
     final rawUnits = json['productUnits'];
 
     if (rawUnits is List) {
@@ -61,7 +57,6 @@ class ProductModel extends Equatable {
         if (item is Map) {
           try {
             final unitJson = Map<String, dynamic>.from(item);
-
             units.add(ProductUnitModel.fromJson(unitJson));
           } catch (_) {
             // تجاهل الوحدة غير الصالحة بدلاً من تعطيل تحميل الأصناف
@@ -73,29 +68,23 @@ class ProductModel extends Equatable {
 
     // 2. تحديد الوحدة الأساسية
     ProductUnitModel? baseUnit;
-
     for (final unit in units) {
       if (unit.isBaseUnit) {
         baseUnit = unit;
         break;
       }
     }
-
-    // إذا لم توجد وحدة أساسية نستخدم أول وحدة
     baseUnit ??= units.isNotEmpty ? units.first : null;
 
     // 3. قراءة الأسعار
     final double salePrice = baseUnit?.salePrice ??
         _toDouble(
-          json['salePrice'] ??
-              json['sellingPrice'] ??
-              json['price'],
+          json['salePrice'] ?? json['sellingPrice'] ?? json['price'],
         );
 
     final double purchasePrice = baseUnit?.purchasePrice ??
         _toDouble(
-          json['purchasePrice'] ??
-              json['buyPrice'],
+          json['purchasePrice'] ?? json['buyPrice'],
         );
 
     // 4. قراءة المخزون
@@ -111,11 +100,8 @@ class ProductModel extends Equatable {
 
     // 6. قراءة المكونات
     final rawIngredients = json['ingredients'];
-
     final List<dynamic>? ingredients =
-    rawIngredients is List
-        ? List<dynamic>.from(rawIngredients)
-        : null;
+    rawIngredients is List ? List<dynamic>.from(rawIngredients) : null;
 
     // 7. إنشاء الموديل
     return ProductModel(
@@ -152,56 +138,37 @@ class ProductModel extends Equatable {
     );
   }
 
-  // تحويل آمن إلى int
   static int _toInt(dynamic value, {int fallback = 0}) {
     if (value is int) return value;
     if (value is num) return value.toInt();
-
     return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
-  // تحويل آمن إلى double
-  static double _toDouble(
-      dynamic value, {
-        double fallback = 0.0,
-      }) {
+  static double _toDouble(dynamic value, {double fallback = 0.0}) {
     if (value is num) return value.toDouble();
-
     return double.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
-  // تحويل آمن إلى String
-  static String _toString(
-      dynamic value, {
-        String fallback = '',
-      }) {
+  static String _toString(dynamic value, {String fallback = ''}) {
     if (value == null) return fallback;
     return value.toString();
   }
 
-  // تحويل القيم الاختيارية إلى String
   static String? _toNullableString(dynamic value) {
     if (value == null) return null;
     return value.toString();
   }
 
-  // معالجة bool سواء رجعت Boolean أو 0/1 أو String
   static bool _toBool(dynamic value) {
     if (value is bool) return value;
     if (value is num) return value != 0;
-
     if (value is String) {
       final normalized = value.trim().toLowerCase();
-
-      return normalized == 'true' ||
-          normalized == '1' ||
-          normalized == 'yes';
+      return normalized == 'true' || normalized == '1' || normalized == 'yes';
     }
-
     return false;
   }
 
-  // 8. تحديث الموديل دون فقد البيانات
   ProductModel copyWith({
     int? id,
     String? name,
@@ -219,8 +186,6 @@ class ProductModel extends Equatable {
     List<dynamic>? ingredients,
     List<ProductUnitModel>? units,
     double? reorderLevel,
-
-    // السماح بمسح القيم الاختيارية صراحة
     bool clearExpiryDate = false,
     bool clearBatchNumber = false,
     bool clearSize = false,
@@ -237,29 +202,15 @@ class ProductModel extends Equatable {
       purchasePrice: purchasePrice ?? this.purchasePrice,
       imagePath: imagePath ?? this.imagePath,
       itemType: itemType ?? this.itemType,
-
-      expiryDate: clearExpiryDate
-          ? null
-          : expiryDate ?? this.expiryDate,
-
-      batchNumber: clearBatchNumber
-          ? null
-          : batchNumber ?? this.batchNumber,
-
+      expiryDate: clearExpiryDate ? null : expiryDate ?? this.expiryDate,
+      batchNumber: clearBatchNumber ? null : batchNumber ?? this.batchNumber,
       size: clearSize ? null : size ?? this.size,
       color: clearColor ? null : color ?? this.color,
-
       isIngredient: isIngredient ?? this.isIngredient,
-
-      ingredients: clearIngredients
-          ? null
-          : ingredients ?? this.ingredients,
-
+      ingredients: clearIngredients ? null : ingredients ?? this.ingredients,
       units: units ?? this.units,
-
-      reorderLevel: clearReorderLevel
-          ? null
-          : reorderLevel ?? this.reorderLevel,
+      reorderLevel:
+      clearReorderLevel ? null : reorderLevel ?? this.reorderLevel,
     );
   }
 

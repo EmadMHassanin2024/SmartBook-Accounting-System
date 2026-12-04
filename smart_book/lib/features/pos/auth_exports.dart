@@ -44,13 +44,20 @@ export  '../inventory/logic/InventoryCubit.dart';
 export  '../inventory/logic/InventoryState.dart';
 
 export '../pos/presentation/widgets/cart/pos_item_info.dart';
-export '../pos/presentation/widgets/cart/pos_item_quantity_controls.dart';
+
 export '../pos/presentation/widgets/cart/pos_item_subtotal.dart';
 
 export '../pos/presentation/widgets/products/pos_product_card.dart';
 export '../inventory/widgets/inventory_list/inventory_search_bar.dart';
 
 export '../pos/presentation/widgets/cart/cart_quantity_controls.dart';
+export '../pos/presentation/screens/pos_cart_details.dart';
+export '../pos/presentation/widgets/cart/pos_floating_cart_badge_icon.dart';
+export '../pos/presentation/widgets/cart/pos_floating_cart_bar_helpers.dart';
+export '../../../../../core/widgets/smart_text.dart';
+export '../../../../../core/widgets/confirm_dialog.dart';
+
+export '../pos/presentation/widgets/products/pos_product_image_placeholder.dart';
 
 
 

@@ -30,9 +30,10 @@ class POSProductCard extends StatelessWidget {
                         ? Image.network(
                       product.imagePath,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _buildPlaceholder(),
+                      errorBuilder: (_, __, ___) =>
+                      const POSProductImagePlaceholder(),
                     )
-                        : _buildPlaceholder(),
+                        : const POSProductImagePlaceholder(),
                   ),
                   Positioned(
                     top: 8,
@@ -58,13 +59,11 @@ class POSProductCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          AppText.raw(
+                          SmartText(
                             product.stock.toString(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            style: const TextStyle(color: Colors.white),
                           ),
                         ],
                       ),
@@ -78,24 +77,20 @@ class POSProductCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppText.raw(
+                  SmartText(
                     product.name,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
                   ),
                   const SizedBox(height: 4),
-                  AppText.raw(
+                  SmartText(
                     '${product.price.toStringAsFixed(2)} ر.س',
+                    fontWeight: FontWeight.bold,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.primaryBlue,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(color: AppColors.primaryBlue),
                   ),
                   const SizedBox(height: 6),
                   CartQuantityControls(product: product),
@@ -104,25 +99,6 @@ class POSProductCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      color: Colors.grey.shade100,
-      child: const Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.add_a_photo_outlined, color: Colors.grey, size: 32),
-          SizedBox(height: 4),
-          AppText(
-            textKey: LanguageKeys.addImage,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.grey, fontSize: 10),
-          ),
-        ],
       ),
     );
   }
