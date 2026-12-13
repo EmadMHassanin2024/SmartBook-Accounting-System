@@ -1,40 +1,43 @@
 
-
-
-import '../../../../core/packages.dart';
-
+import 'package:smart_book/features/finance/journals/journal_exports.dart';
+/// تعرض حالة فارغة عندما لا يحتوي القيد على تفاصيل.
 class EmptyDetailsWidget extends StatelessWidget {
-  const EmptyDetailsWidget();
+  const EmptyDetailsWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-
-          Icon(
-            Icons.receipt_long_outlined,
-            size: 80,
-            color: Colors.grey,
-          ),
-
-          SizedBox(height: 16),
-
-          Text(
-            "لا توجد تفاصيل لهذا القيد",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.receipt_long_outlined,
+              size: 80,
+              color: Colors.grey.shade400,
             ),
-          ),
-
-          SizedBox(height: 8),
-
-          Text(
-            "لم يتم العثور على حركات محاسبية مرتبطة بهذا القيد",
-          ),
-        ],
+            const SizedBox(height: 16),
+            AppText(
+              textKey: LanguageKeys.noJournalDetailsTitleKey,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey.shade800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            AppText(
+              textKey: LanguageKeys.noJournalDetailsSubtitleKey,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

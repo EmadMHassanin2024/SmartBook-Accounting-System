@@ -1,51 +1,59 @@
 import 'package:equatable/equatable.dart';
 import '../models/JournalDetailModel.dart';
 
-abstract class JournalEntryState extends Equatable {
-  const JournalEntryState();
+enum JournalEntryStatus { initial, submitting, success, failure }
 
-  @override
-  List<Object?> get props => [];
-}
-
-// 1. الحالة الأولية: عند فتح الصفحة لأول مرة
-class JournalEntryInitial extends JournalEntryState {}
-
-// 2. حالة تحديث الأسطر (عند إضافة أو حذف سطر من القيد)
-class JournalEntryLinesUpdated extends JournalEntryState {
+class JournalEntryState extends Equatable {
+  final DateTime selectedDate;
+  final int selectedAccountId;
+  final String selectedAccountName;
   final List<JournalDetailModel> lines;
-  final double totalDebit;
-  final double totalCredit;
-  final bool isBalanced;
+  final JournalEntryStatus status;
+  final String? feedbackMessage; // يحمل رسالة النجاح أو الخطأ
 
-  const JournalEntryLinesUpdated({
-    required this.lines,
-    required this.totalDebit,
-    required this.totalCredit,
-    required this.isBalanced,
-  });
+  JournalEntryState({
+    DateTime? selectedDate,
+    this.selectedAccountId = 1,
+    this.selectedAccountName = 'حساب الصندوق الرئيسي',
+    this.lines = const [],
+    this.status = JournalEntryStatus.initial,
+    this.feedbackMessage,
+  }) : selectedDate = selectedDate ?? DateTime.now();
+
+  // دوال مساعدة (Getters) محسوبة تلقائياً
+  double get totalDebit => lines.fold(0.0, (sum, item) => sum + item.debit);
+  double get totalCredit => lines.fold(0.0, (sum, item) => sum + item.credit);
+  bool get isBalanced =>
+      lines.isNotEmpty &&
+          (totalDebit - totalCredit).abs() < 0.001 &&
+          totalDebit > 0;
+
+  JournalEntryState copyWith({
+    DateTime? selectedDate,
+    int? selectedAccountId,
+    String? selectedAccountName,
+    List<JournalDetailModel>? lines,
+    JournalEntryStatus? status,
+    String? feedbackMessage,
+    bool clearFeedback = false,
+  }) {
+    return JournalEntryState(
+      selectedDate: selectedDate ?? this.selectedDate,
+      selectedAccountId: selectedAccountId ?? this.selectedAccountId,
+      selectedAccountName: selectedAccountName ?? this.selectedAccountName,
+      lines: lines ?? this.lines,
+      status: status ?? this.status,
+      feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
+    );
+  }
 
   @override
-  List<Object?> get props => [lines, totalDebit, totalCredit, isBalanced];
-}
-
-// 3. حالة انتظار الترحيل (أثناء الاتصال بالسيرفر)
-class JournalEntrySubmitting extends JournalEntryState {}
-
-// 4. حالة النجاح (القيد تم حفظه)
-class JournalEntrySuccess extends JournalEntryState {
-  final String message;
-  const JournalEntrySuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// 5. حالة الخطأ (في حال فشل الاتصال أو خطأ في البيانات)
-class JournalEntryFailure extends JournalEntryState {
-  final String error;
-  const JournalEntryFailure(this.error);
-
-  @override
-  List<Object?> get props => [error];
+  List<Object?> get props => [
+    selectedDate,
+    selectedAccountId,
+    selectedAccountName,
+    lines,
+    status,
+    feedbackMessage,
+  ];
 }

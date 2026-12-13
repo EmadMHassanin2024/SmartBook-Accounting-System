@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class SmartText extends StatelessWidget {
   final String text;
-
+  final Color? color;
   final TextStyle? style;
   final double? fontSize;
   final FontWeight? fontWeight;
@@ -17,6 +17,7 @@ class SmartText extends StatelessWidget {
         this.fontSize,
         this.fontWeight,
         this.textAlign, this.maxLines, this.overflow,
+        this.color,
       });
 
   @override
@@ -24,6 +25,7 @@ class SmartText extends StatelessWidget {
     final effectiveStyle =
     (style ?? Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
         .copyWith(
+      color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
     );

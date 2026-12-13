@@ -1,4 +1,3 @@
-//مسؤولاً فقط عن بناء وإرسال القيد الجديد (العمليات المحلية)
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/JournalDetailModel.dart';
@@ -9,117 +8,97 @@ import 'journal_entry_state.dart';
 class JournalEntryCubit extends Cubit<JournalEntryState> {
   final JournalRepository _journalRepository;
 
-  final List<JournalDetailModel> _lines = [];
+  JournalEntryCubit(this._journalRepository) : super(JournalEntryState());
 
-  JournalEntryCubit(this._journalRepository)
-      : super(JournalEntryInitial());
+  void changeDate(DateTime date) {
+    emit(state.copyWith(selectedDate: date, status: JournalEntryStatus.initial, clearFeedback: true));
+  }
 
-  /// Read Only List (Encapsulation)
-  List<JournalDetailModel> get lines =>
-      List.unmodifiable(_lines);
-
-  double get totalDebit =>
-      _lines.fold(
-        0.0,
-            (sum, item) => sum + item.debit,
-      );
-
-  double get totalCredit =>
-      _lines.fold(
-        0.0,
-            (sum, item) => sum + item.credit,
-      );
-
-  /// المقارنة بين الـ double لا تتم باستخدام ==
-  bool get isBalanced =>
-      _lines.isNotEmpty &&
-          (totalDebit - totalCredit).abs() < 0.001 &&
-          totalDebit > 0;
+  void selectAccount({required int id, required String name}) {
+    emit(state.copyWith(
+      selectedAccountId: id,
+      selectedAccountName: name,
+      status: JournalEntryStatus.initial,
+      clearFeedback: true,
+    ));
+  }
 
   void addLine(JournalDetailModel line) {
-    _lines.add(line);
-    _triggerUpdate();
+    if (line.debit < 0 || line.credit < 0) {
+      _emitError("لا يُسمح بقيم سالبة في المدين أو الدائن");
+      return;
+    }
+    if (line.debit > 0 && line.credit > 0) {
+      _emitError("يجب إدخال قيمة في المدين أو الدائن فقط لكل سطر");
+      return;
+    }
+    if (line.debit == 0 && line.credit == 0) {
+      _emitError("يرجى إدخال قيمة أكبر من الصفر");
+      return;
+    }
+
+    final updatedLines = List<JournalDetailModel>.from(state.lines)..add(line);
+    emit(state.copyWith(
+      lines: updatedLines,
+      status: JournalEntryStatus.initial,
+      clearFeedback: true,
+    ));
   }
 
   void removeLine(int index) {
-    _lines.removeAt(index);
-    _triggerUpdate();
+    if (index < 0 || index >= state.lines.length) return;
+    final updatedLines = List<JournalDetailModel>.from(state.lines)..removeAt(index);
+    emit(state.copyWith(
+      lines: updatedLines,
+      status: JournalEntryStatus.initial,
+      clearFeedback: true,
+    ));
   }
 
-
-  Future<void> postJournal(int entryId) async {
-
-    emit(JournalEntrySubmitting());
-    try {
-      bool success = await _journalRepository.postJournal(entryId);
-      
-      if (success) {
-        // فقط أخبر النظام أن الترحيل نجح
-        emit(const JournalEntrySuccess("تم ترحيل القيد بنجاح"));
-
-        // لا تستدعِ fetchAllJournals هنا!
-      } else {
-        emit(const JournalEntryFailure("فشل الترحيل"));
-      }
-    } catch (e) {
-      emit(JournalEntryFailure(e.toString()));
-    }
-  }
   Future<void> submitJournalEntry({
-    required DateTime date,
     required String refNo,
     required String description,
   }) async {
-    emit(JournalEntrySubmitting());
+    if (!state.isBalanced) {
+      _emitError("القيد غير متوازن؛ يجب تساوي إجمالي المدين والدائن");
+      return;
+    }
+
+    emit(state.copyWith(status: JournalEntryStatus.submitting, clearFeedback: true));
 
     try {
       final journal = JournalModel(
         entryId: 0,
-        referenceNo: refNo,
-        description: description,
-        entryDate: date.toIso8601String(),
-        totalDebit: totalDebit,
-        totalCredit: totalCredit,
-        details: List.unmodifiable(_lines),
+        referenceNo: refNo.trim().isEmpty ? null : refNo.trim(),
+        description: description.trim(),
+        entryDate: state.selectedDate.toIso8601String(),
+        totalDebit: state.totalDebit,
+        totalCredit: state.totalCredit,
+        details: state.lines,
       );
 
-      final success =
-      await _journalRepository.saveJournal(journal);
+      final success = await _journalRepository.saveJournal(journal);
+      if (isClosed) return;
 
       if (success) {
-        _lines.clear();
-
-        emit(
-          const JournalEntrySuccess(
-            "تم ترحيل القيد بنجاح",
-          ),
-        );
-
-        _triggerUpdate();
+        // إعادة ضبط الحالة بالكامل مع رسالة النجاح
+        emit(JournalEntryState(
+          status: JournalEntryStatus.success,
+          feedbackMessage: "تم حفظ القيد بنجاح",
+        ));
       } else {
-        emit(
-          const JournalEntryFailure(
-            "فشل الحفظ على السيرفر",
-          ),
-        );
+        _emitError("فشل الحفظ على السيرفر");
       }
     } catch (e) {
-      emit(
-        JournalEntryFailure(
-          e.toString(),
-        ),
-      );
+      if (isClosed) return;
+      _emitError(e.toString());
     }
   }
 
-  void _triggerUpdate() {
-    emit(
-      JournalEntryLinesUpdated(
-        lines: List.unmodifiable(_lines),
-        totalDebit: totalDebit,
-        totalCredit: totalCredit,
-        isBalanced: isBalanced,
-      ),
-    );
+  void _emitError(String message) {
+    emit(state.copyWith(
+      status: JournalEntryStatus.failure,
+      feedbackMessage: message,
+    ));
   }
 }

@@ -1,3 +1,4 @@
+import '../../journals/models/JournalDetailModel.dart';
 import '../models/JournalDetailModel.dart';
 
 abstract class JournalEntryState {}

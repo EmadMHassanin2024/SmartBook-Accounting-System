@@ -95,14 +95,38 @@ class LanguageEN {
 
   static const String errorKeyEN = 'Error';
   static const String outOfStockCategoryEN = 'Out of Stock';
-  static const String retryKeyEN =  'retry_key';
+  static const String retryKeyEN = 'retry_key';
   static const String noBarcodeKeyEN = 'no_barcode_key';
   static const String confirmDeleteKeyEN = 'confirm_delete_key';
   static const String areYouSureDeleteKeyEN = 'are_you_sure_delete_key';
   static const String cancelKeyEN = 'cancel_key';
-  static const String deleteKeyEN  = 'delete_key';
-  static const String businessModuleKeyEN  = 'business_module_key';
-  static const String  savedSuccessfullyKeyEN = 'savedSuccessfullyKey';
+  static const String deleteKeyEN = 'delete_key';
+  static const String businessModuleKeyEN = 'business_module_key';
+  static const String savedSuccessfullyKeyEN = 'savedSuccessfullyKey';
   static const String remainingKeyEN = 'remaining';
   static const String unnamedProductKeyEN = 'unnamed_product';
+
+  static const String generalJournalKeyEN = 'general_journal';
+  static const String searchJournalHintKeyEN = 'search_journal_hint';
+  static const String activityKeyEN = 'activity';
+  static const String noJournalsKeyEN = 'no_journals';
+  static const String journalEntryNumberKeyEN = 'journal_entry_number';
+  static const String viewDetailsKeyEN = 'view_details';
+  static const String addJournalEntryKeyEN = 'add_journal_entry';
+  static const String noJournalDetailsTitleKeyEN = 'no_journal_details_title';
+  static const String noJournalDetailsSubtitleKeyEN = 'no_journal_details_subtitle';
+  static const String salesEntryTypeKeyEN = 'sales_entry_type';
+  static const String generalEntryTypeKeyEN = 'general_entry_type';
+  static const String entryOptionsKeyEN = 'entry_options';
+  static const String generalJournalTitleKeyEN = 'general_journal_title';
+  static const String balancedKeyEN = 'balanced';
+  static const String unbalancedKeyEN = 'unbalanced';
+  static const String referenceNoKeyEN = 'reference_no';
+  static const String totalDebitKeyEN = 'total_debit';
+  static const String totalCreditKeyEN = 'total_credit';
+
+  static const String accountKeyEN = 'account';
+  static const String debitKeyEN = 'debit';
+  static const String creditKeyEN = 'credit';
+
 }

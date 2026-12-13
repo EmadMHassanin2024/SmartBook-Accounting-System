@@ -241,6 +241,7 @@ class PosCubit extends Cubit<PosState> {
     final paymentType = method.name;
     final finalTotal = _calculatedFinalTotal;
     final invoiceItems = List<CartItemModel>.from(_currentCart);
+    final currentActivity = activeActivityName?.trim();
 
     emit(const PosSubmitting());
 
@@ -248,6 +249,11 @@ class PosCubit extends Cubit<PosState> {
       final success = await _posService.saveInvoice(
         invoiceItems,
         paymentType,
+        businessModule:
+        (currentActivity != null && currentActivity.isNotEmpty)
+            ? currentActivity
+            : null,
+
       );
       if (isClosed) return;
 

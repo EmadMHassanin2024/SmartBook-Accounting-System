@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/app_config.dart';
 import '../../../core/packages.dart';
+import '../AccountMappingModel.dart';
 import '../TrialBalance/models/TrialBalanceItem.dart';
 import '../accounting/models/account_model.dart';
 import '../adjustments/models/adjustment_entry.dart';
@@ -23,7 +24,23 @@ class FinancialReportsRepository {
       if (token != null) "Authorization": "Bearer $token",
     };
   }
+// 6. جلب إعدادات ربط الحسابات حسب نوع الحركة
+  Future<List<AccountMappingModel>> getAccountMappings() async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/Accounts/mappings'),
+      headers: await _getHeaders(),
+    );
 
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> responseBody = json.decode(response.body);
+      final List<dynamic> dataList = responseBody['data'] as List<dynamic>? ?? [];
+      return dataList
+          .map((item) => AccountMappingModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } else {
+      throw Exception("فشل جلب ربط الحسابات: ${response.statusCode}");
+    }
+  }
   // 1. ميزان المراجعة
   Future<List<TrialBalanceItem>> getTrialBalance(DateTime date) async {
     final response = await http.get(

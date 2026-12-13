@@ -100,6 +100,30 @@ class LanguageKeys {
   static const String  savedSuccessfullyKey = 'savedSuccessfullyKey';
   static const String remainingKey = 'remaining';
   static const String unnamedProductKey = 'unnamed_product';
+  static const String generalJournalKey = 'general_journal';
+  static const String searchJournalHintKey = 'search_journal_hint';
+  static const String activityKey = 'activity';
+  static const String noJournalsKey = 'no_journals';
+  static const String journalEntryNumberKey = 'journal_entry_number';
+  static const String viewDetailsKey = 'view_details';
+  static const String addJournalEntryKey = 'add_journal_entry';
+
+  static const String noJournalDetailsTitleKey = 'no_journal_details_title';
+  static const String noJournalDetailsSubtitleKey = 'no_journal_details_subtitle';
+
+  static const String salesEntryTypeKey = 'sales_entry_type';
+  static const String generalEntryTypeKey = 'general_entry_type';
+  static const String entryOptionsKey = 'entry_options';
+  static const String generalJournalTitleKey = 'general_journal_title';
+  static const String balancedKey = 'balanced';
+  static const String unbalancedKey = 'unbalanced';
+  static const String referenceNoKey = 'reference_no';
+  static const String totalDebitKey = 'total_debit';
+  static const String totalCreditKey = 'total_credit';
+  static const String accountKey = 'account';
+  static const String debitKey = 'debit';
+  static const String creditKey = 'credit';
+
 
 
 }

@@ -108,6 +108,30 @@ class LanguageAR {
   static const String remainingKeyAR = 'المتبقي';
   static const String unnamedProductKeyAR = 'منتج بدون اسم';
 
+  static const String generalJournalKeyAR = 'دفتر اليومية العام';
+  static const String searchJournalHintKeyAR = 'ابحث عن قيد...';
+  static const String activityKeyAR = 'النشاط';
+  static const String noJournalsKeyAR = 'لا توجد قيود حالياً';
+  static const String journalEntryNumberKeyAR = 'قيد رقم';
+  static const String viewDetailsKeyAR = 'عرض التفاصيل';
+  static const String addJournalEntryKeyAR = 'إضافة قيد جديد';
+  static const String noJournalDetailsTitleKeyAR = 'لا توجد تفاصيل لهذا القيد';
+  static const String noJournalDetailsSubtitleKeyAR = 'لم يتم العثور على حركات محاسبية مرتبطة بهذا القيد';
+  static const String salesEntryTypeKeyAR = 'مبيعات';
+  static const String generalEntryTypeKeyAR = 'قيد عام';
+  static const String entryOptionsKeyAR = 'خيارات القيد';
+  static const String generalJournalTitleKeyAR  = 'دفتر اليومية العام';
+  static const String balancedKeyAR = 'متوازن';
+  static const String unbalancedKeyAR = 'غير متوازن';
+  static const String referenceNoKeyAR = 'المرجع';
+  static const String totalDebitKeyAR = 'total_debit';
+  static const String totalCreditKeyAR = 'total_credit';
+
+  static const String accountKeyAR = 'account';
+  static const String debitKeyAR = 'debit';
+  static const String creditKeyAR = 'credit';
+
+
 
 
 

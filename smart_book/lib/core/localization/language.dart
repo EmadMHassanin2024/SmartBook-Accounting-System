@@ -103,16 +103,30 @@ class AppLanguages {
       LanguageKeys. savedSuccessfullyKey : LanguageAR.savedSuccessfullyKeyAR ,
       LanguageKeys. remainingKey : LanguageAR.remainingKeyAR ,
       LanguageKeys. unnamedProductKey : LanguageAR.unnamedProductKeyAR,
+      LanguageKeys. generalJournalKey : LanguageAR.generalJournalKeyAR,
+      LanguageKeys. searchJournalHintKey : LanguageAR.searchJournalHintKeyAR,
+      LanguageKeys. activityKey: LanguageAR. activityKeyAR,
+      LanguageKeys. noJournalsKey : LanguageAR.noJournalsKeyAR,
+      LanguageKeys. journalEntryNumberKey : LanguageAR.journalEntryNumberKeyAR,
+      LanguageKeys.  viewDetailsKey : LanguageAR. viewDetailsKeyAR,
+       LanguageKeys.addJournalEntryKey :LanguageAR.addJournalEntryKeyAR,
+      LanguageKeys.noJournalDetailsTitleKey :LanguageAR.noJournalDetailsTitleKeyAR,
+      LanguageKeys.noJournalDetailsSubtitleKey :LanguageAR.noJournalDetailsSubtitleKeyAR,
 
+  LanguageKeys.salesEntryTypeKey :LanguageAR.salesEntryTypeKeyAR,
+  LanguageKeys.generalEntryTypeKey :LanguageAR.generalEntryTypeKeyAR,
+  LanguageKeys.entryOptionsKey :LanguageAR.entryOptionsKeyAR,
+      LanguageKeys.generalJournalTitleKey :LanguageAR.generalJournalTitleKeyAR,
+      LanguageKeys.balancedKey :LanguageAR.balancedKeyAR,
+      LanguageKeys.unbalancedKey :LanguageAR.unbalancedKeyAR,
+      LanguageKeys.referenceNoKey :LanguageAR.referenceNoKeyAR,
 
+      LanguageKeys.totalCreditKey :LanguageAR.totalCreditKeyAR,
+      LanguageKeys.totalDebitKey :LanguageAR.totalCreditKeyAR,
 
-
-
-
-
-
-
-
+      LanguageKeys.accountKey :LanguageAR.accountKeyAR,
+      LanguageKeys.debitKey  :LanguageAR.debitKeyAR,
+      LanguageKeys.creditKey :LanguageAR.creditKeyAR,
 
 
     },
@@ -210,6 +224,33 @@ class AppLanguages {
       LanguageKeys. businessModuleKey : LanguageEN. businessModuleKeyEN ,
       LanguageKeys. savedSuccessfullyKey : LanguageEN.savedSuccessfullyKeyEN,
   LanguageKeys. unnamedProductKey : LanguageEN.unnamedProductKeyEN,
+      LanguageKeys. generalJournalKey : LanguageEN.generalJournalKeyEN,
+      LanguageKeys. searchJournalHintKey : LanguageEN.searchJournalHintKeyEN,
+      LanguageKeys. activityKey: LanguageEN. activityKeyEN,
+      LanguageKeys. noJournalsKey : LanguageEN.noJournalsKeyEN,
+      LanguageKeys. journalEntryNumberKey : LanguageEN.journalEntryNumberKeyEN,
+      LanguageKeys.  viewDetailsKey : LanguageEN.viewDetailsKeyEN,
+      LanguageKeys.addJournalEntryKey :LanguageEN.addJournalEntryKeyEN,
+      LanguageKeys.noJournalDetailsTitleKey :LanguageEN.noJournalDetailsTitleKeyEN,
+      LanguageKeys.noJournalDetailsSubtitleKey :LanguageEN.noJournalDetailsSubtitleKeyEN,
+
+      LanguageKeys.salesEntryTypeKey :LanguageEN.salesEntryTypeKeyEN,
+      LanguageKeys.generalEntryTypeKey :LanguageEN.generalEntryTypeKeyEN,
+      LanguageKeys.entryOptionsKey :LanguageEN.entryOptionsKeyEN,
+      LanguageKeys.generalJournalTitleKey :LanguageEN.generalJournalTitleKeyEN,
+
+  LanguageKeys.balancedKey :LanguageEN.balancedKeyEN,
+  LanguageKeys.unbalancedKey :LanguageEN.unbalancedKeyEN,
+  LanguageKeys.referenceNoKey :LanguageEN.referenceNoKeyEN,
+      LanguageKeys.totalCreditKey :LanguageEN.totalCreditKeyEN,
+      LanguageKeys.totalDebitKey :LanguageEN.totalCreditKeyEN,
+  LanguageKeys.accountKey :LanguageEN.accountKeyEN,
+  LanguageKeys.debitKey  :LanguageEN.debitKeyEN,
+  LanguageKeys.creditKey :LanguageEN.creditKeyEN,
+
+
+
+
 
 
 

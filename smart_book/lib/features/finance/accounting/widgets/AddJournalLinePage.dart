@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../journals/models/JournalDetailModel.dart';
 import '../models/JournalDetailModel.dart';
 
 class AddJournalLinePage extends StatefulWidget {

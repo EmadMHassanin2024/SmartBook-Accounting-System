@@ -1,22 +1,42 @@
 // المكون الثاني: كارت عرض أسطر القيود المحاسبية
 
+import 'dart:ui' show FontFeature;
+
 import '../../../../core/packages.dart';
-import '../models/JournalDetailModel.dart';
+import '../../../../core/widgets/smart_text.dart';
+import '../../journals/models/JournalDetailModel.dart';
 
 class JournalLineCard extends StatelessWidget {
   final JournalDetailModel item;
   final VoidCallback onDelete;
 
-  const JournalLineCard({super.key, required this.item, required this.onDelete});
+  const JournalLineCard({
+    super.key,
+    required this.item,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final String cleanDesc = item.description?.trim() ?? '';
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      elevation: 0.5,
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
       child: ListTile(
-        title: Text(item.accountName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        subtitle: Text(item.description.isEmpty ? "بدون شرح تفصيلي" : item.description, style: const TextStyle(fontSize: 12)),
+        title: SmartText(
+          item.accountName,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
+        subtitle: SmartText(
+          cleanDesc.isEmpty ? 'بدون شرح تفصيلي' : cleanDesc,
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -24,8 +44,26 @@ class JournalLineCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (item.debit > 0) Text("مدين: ${item.debit.toStringAsFixed(2)}", style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 13)),
-                if (item.credit > 0) Text("دائن: ${item.credit.toStringAsFixed(2)}", style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13)),
+                if (item.debit > 0)
+                  SmartText(
+                    'مدين: ${item.debit.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                if (item.credit > 0)
+                  SmartText(
+                    'دائن: ${item.credit.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
               ],
             ),
             const SizedBox(width: 8),

@@ -1,3 +1,4 @@
+/*
 class JournalDetailModel {
   final int? accountId;
   final String accountName;
@@ -36,3 +37,5 @@ class JournalDetailModel {
     };
   }
 }
+
+ */

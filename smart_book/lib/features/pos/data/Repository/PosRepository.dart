@@ -13,7 +13,7 @@ import '../models/product_model.dart';
 class PosRepository {
 
   // 1. ترحيل الفاتورة
-  Future<bool> saveInvoice(List<CartItemModel> cartItems, String paymentType) async {
+  Future<bool> saveInvoice(List<CartItemModel> cartItems, String paymentType, {String? businessModule}) async {
     if (cartItems.isEmpty) return false;
 
     final String token = await AuthService.getToken();
@@ -22,12 +22,18 @@ class PosRepository {
     final double vatAmount = cartItems.fold<double>(0.0, (sum, item) => sum + item.vatAmount,);
     final double totalAmount = subTotal + vatAmount;
 
+    final String? normalizedModule =
+    (businessModule != null && businessModule.trim().isNotEmpty)
+        ? businessModule.trim()
+        : null;
+
     final Map<String, dynamic> requestBody = {
       "invoiceDate": DateTime.now().toIso8601String(),
       "totalAmount": totalAmount,
       "paymentType": paymentType,
+      "businessModule": normalizedModule,
       "description": "فاتورة صادرة من تطبيق فلاتر - SmartBook",
-      // تأكد أن المفتاح هو "items" ليتطابق مع List<InvoiceItemDto> Items في الـ C#
+
       "items": cartItems.map((item) => {
         "productId": int.tryParse(item.product.id.toString()) ?? 0,
         "quantity": item.quantity,
