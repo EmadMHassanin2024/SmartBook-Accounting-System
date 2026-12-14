@@ -1,6 +1,5 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
-
 class JournalEntryListener extends StatelessWidget {
   final JournalEntryFormControllers controllers;
   final Widget child;
