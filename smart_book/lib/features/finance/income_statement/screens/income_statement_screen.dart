@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/widgets/auth_app_bar.dart';
-import '../../journals/Widgets/SummaryCard.dart';
+import '../../journals/Widgets/detail/SummaryCard.dart';
 import '../logic/income_statement_cubit.dart';
 import '../logic/income_statement_state.dart';
 import '../widgets/income_statement_section_header.dart';

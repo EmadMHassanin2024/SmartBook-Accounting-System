@@ -1,5 +1,4 @@
 import 'package:smart_book/features/pos/auth_exports.dart';
-
 import 'MobilePOSLayout.dart';
 import 'desktop_pos_layout.dart';
 

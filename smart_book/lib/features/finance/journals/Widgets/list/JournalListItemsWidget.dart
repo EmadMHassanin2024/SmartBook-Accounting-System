@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/JournalModel.dart';
+import '../../models/JournalModel.dart';
 import 'journal_card_widget.dart';
 
 /// يعرض قائمة القيود المحاسبية القابلة للسحب للتحديث.

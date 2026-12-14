@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../detail/journal_card_menu_button.dart';
+
 
 
 /// يعرض بطاقة قيد محاسبي واحدة مع بياناته الأساسية وخيارات العرض والحذف.

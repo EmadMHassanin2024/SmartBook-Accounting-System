@@ -1,6 +1,6 @@
 
 
-import '../../../inventory/widgets/inventory_list/inventory_search_bar.dart';
+import '../../../../inventory/widgets/inventory_list/inventory_search_bar.dart';
 
 
 

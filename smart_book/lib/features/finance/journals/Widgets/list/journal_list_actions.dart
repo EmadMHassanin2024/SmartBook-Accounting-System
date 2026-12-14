@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../accounting/logic/journal_entry_cubit.dart';
-import '../../accounting/screens/journal_entry_screen.dart';
-import '../logic/JournalListCubit.dart';
-import '../models/JournalModel.dart';
-import '../Screans/JournalDetailScreen.dart';
-import 'journal_dialogs.dart';
+import '../../../accounting/logic/journal_entry_cubit.dart';
+import '../../../accounting/screens/journal_entry_screen.dart';
+import '../../logic/JournalListCubit.dart';
+import '../../models/JournalModel.dart';
+import '../../Screans/JournalDetailScreen.dart';
+import '../shared/journal_dialogs.dart';
 
 
 
