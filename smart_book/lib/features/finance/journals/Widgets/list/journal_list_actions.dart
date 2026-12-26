@@ -1,14 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
-import '../../../accounting/logic/journal_entry_cubit.dart';
-import '../../../accounting/screens/journal_entry_screen.dart';
-import '../../logic/JournalListCubit.dart';
-import '../../models/JournalModel.dart';
 import '../../Screans/JournalDetailScreen.dart';
-import '../shared/journal_dialogs.dart';
-
-
+import '../../Screans/journal_entry_screen.dart';
+import '../../repositories/JournalRepository.dart';
 
 class JournalListActions {
   static Future<void> refresh(
@@ -21,6 +15,7 @@ class JournalListActions {
       showLoading: showLoading,
       currentActivityName: cubit.activityName,
       businessModule: businessModule,
+      clearModuleFilter: businessModule == null,
     );
   }
 
@@ -47,13 +42,20 @@ class JournalListActions {
   static Future<void> openCreateEntry(
       BuildContext context, {
         String? businessModule,
+        int? entryId,
       }) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => BlocProvider<JournalEntryCubit>(
-          create: (_) => JournalEntryCubit(),
-          child: const JournalEntryScreen(),
+          create: (_) => JournalEntryCubit(
+            sl<JournalRepository>(),
+            businessModule: businessModule,
+          ),
+          child: JournalEntryScreen(
+            businessModule: businessModule,
+            entryId: entryId,
+          ),
         ),
       ),
     );

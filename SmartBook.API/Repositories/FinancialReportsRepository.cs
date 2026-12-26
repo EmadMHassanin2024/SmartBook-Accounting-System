@@ -114,27 +114,105 @@ namespace SmartBook.API.Repositories
             return dto;
         }
 
-        public async Task<List<LedgerTransactionDto>> GetAccountLedgerAsync(int accountId, DateTime from, DateTime to)
+        public async Task<List<LedgerTransactionDto>> GetAccountLedgerAsync(
+            int accountId,
+            DateTime? from = null,
+            DateTime? to = null)
         {
-            return await _context.JournalDetails
-                .Include(d => d.Entry) // تم التعديل لاستخدام العلاقة المعرفة بـ Entry
+            DateTime? startDate = from?.Date;
+            DateTime? endExclusive = to?.Date.AddDays(1);
+
+            // 1. رصيد افتتاحي للحركات السابقة لتاريخ البداية فقط (عند تحديد from)
+            decimal openingBalance = 0m;
+            if (startDate.HasValue)
+            {
+                openingBalance = await _context.JournalDetails
+                    .Where(d => d.AccountId == accountId
+                             && d.Entry != null
+                             && d.Entry.EntryDate.HasValue
+                             && d.Entry.EntryDate.Value < startDate.Value)
+                    .SumAsync(d => (d.Debit ?? 0m) - (d.Credit ?? 0m));
+            }
+
+            // 2. جلب سطور الحساب ضمن الفترة الاختيارية مرتبة زمنياً ثم حسب رقم القيد
+            var query = _context.JournalDetails
+                .AsNoTracking()
                 .Where(d => d.AccountId == accountId
-                         && d.Entry.EntryDate >= from
-                         && d.Entry.EntryDate <= to)
-                .Select(d => new LedgerTransactionDto
+                         && d.EntryId.HasValue
+                         && d.Entry != null
+                         && d.Entry.EntryDate.HasValue);
+
+            if (startDate.HasValue)
+                query = query.Where(d => d.Entry!.EntryDate!.Value >= startDate.Value);
+
+            if (endExclusive.HasValue)
+                query = query.Where(d => d.Entry!.EntryDate!.Value < endExclusive.Value);
+
+            var details = await query
+                .OrderBy(d => d.Entry!.EntryDate!.Value)
+                .ThenBy(d => d.EntryId!.Value)
+                .Select(d => new
                 {
-                    EntryId = d.EntryId ?? 0,
-                    Date = d.Entry.EntryDate ?? DateTime.MinValue,
-                    Description = d.Entry.Description,
-                    Debit = d.Debit ?? 0,
-                    Credit = d.Credit ?? 0,
+                    EntryId = d.EntryId!.Value,
+                    Date = d.Entry!.EntryDate!.Value,
+                    Description = d.Entry.Description ?? string.Empty,
+                    Debit = d.Debit ?? 0m,
+                    Credit = d.Credit ?? 0m
                 })
-                .OrderBy(d => d.Date)
                 .ToListAsync();
+
+            if (details.Count == 0)
+                return new List<LedgerTransactionDto>();
+
+            // 3. جلب أسماء الحسابات المقابلة لنفس القيود في استعلام واحد
+            var entryIds = details.Select(x => x.EntryId).Distinct().ToList();
+
+            var contraRows = await _context.JournalDetails
+                .AsNoTracking()
+                .Where(d => d.EntryId.HasValue
+                         && entryIds.Contains(d.EntryId.Value)
+                         && d.AccountId != accountId
+                         && d.Account != null)
+                .Select(d => new
+                {
+                    EntryId = d.EntryId!.Value,
+                    AccountName = d.Account!.AccountNameAr
+                })
+                .ToListAsync();
+
+            var contraMap = contraRows
+                .GroupBy(x => x.EntryId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => string.Join("، ", g.Select(x => x.AccountName)
+                                            .Where(name => !string.IsNullOrWhiteSpace(name))
+                                            .Distinct())
+                );
+
+            // 4. بناء القائمة وحساب الرصيد التراكمي
+            decimal runningBalance = openingBalance;
+            var result = new List<LedgerTransactionDto>(details.Count);
+
+            foreach (var item in details)
+            {
+                runningBalance += item.Debit - item.Credit;
+                contraMap.TryGetValue(item.EntryId, out var contraName);
+
+                result.Add(new LedgerTransactionDto
+                {
+                    EntryId = item.EntryId,
+                    Date = item.Date,
+                    Description = item.Description,
+                    ContraAccountName = string.IsNullOrWhiteSpace(contraName) ? null : contraName,
+                    Debit = item.Debit,
+                    Credit = item.Credit,
+                    RunningBalance = runningBalance
+                });
+            }
+
+            return result;
         }
 
-
-        // في الـ Repository الخاص بك
         public async Task<IEnumerable<AccountDTO>> GetAllAccountsAsync()
         {
             return await _context.Accounts.Select(a => new AccountDTO
@@ -143,12 +221,8 @@ namespace SmartBook.API.Repositories
                 AccountNameAr = a.AccountNameAr,
                 AccountCode = a.AccountCode,
                 AccountType = (int)a.AccountType,
-
-                // التعديل هنا: نجمع من JournalDetails (التي تحتوي على الحركات الفعلية)
-                CurrentBalance =(int) a.JournalDetails.Sum(j => j.Debit - j.Credit)
+                CurrentBalance = (int)a.JournalDetails.Sum(j => j.Debit - j.Credit)
             }).ToListAsync();
         }
-
-
     }
 }

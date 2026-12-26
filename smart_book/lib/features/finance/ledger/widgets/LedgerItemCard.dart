@@ -10,7 +10,20 @@ class LedgerItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color primaryColor = Theme.of(context).primaryColor;
-    final lang = AppLocalizations.of(context)!;
+    final lang = AppLocalizations.of(context);
+
+    final String noContraAccountText = lang?.noContraAccount ?? 'بدون حساب مقابل';
+    final String dateLabelText = lang?.dateLabel ?? 'التاريخ';
+    final String debitLabelText = lang?.debitLabel ?? 'مدين';
+    final String creditLabelText = lang?.creditLabel ?? 'دائن';
+    final String balanceLabelText = lang?.balanceLabel ?? 'الرصيد';
+
+    final String contraName = transaction.contraAccountName.trim().isEmpty
+        ? noContraAccountText
+        : transaction.contraAccountName.trim();
+    final String desc = transaction.description.trim();
+    final String dateText =
+    transaction.date.toIso8601String().substring(0, 10);
 
     return Card(
       elevation: 0,
@@ -20,7 +33,7 @@ class LedgerItemCard extends StatelessWidget {
         side: BorderSide(color: Colors.grey.shade200),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -29,25 +42,59 @@ class LedgerItemCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    // معالجة الـ null هنا
-                    transaction.contraAccountName.isEmpty ? lang.noContraAccount : transaction.contraAccountName,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    contraName,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                Text("#${transaction.entryId}", style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                const SizedBox(width: 8),
+                Text(
+                  '#${transaction.entryId}',
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 12,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ],
             ),
+            if (desc.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                desc,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              ),
+            ],
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _buildInfo(lang.dateLabel, transaction.date.toString().substring(0, 10)),
-                const Spacer(),
-                _buildAmount(lang.debitLabel, transaction.debit, Colors.green),
-                const SizedBox(width: 16),
-                _buildAmount(lang.creditLabel, transaction.credit, Colors.red),
-                const SizedBox(width: 16),
-                _buildAmount(lang.balanceLabel, transaction.runningBalance, primaryColor),
+                _buildInfo(dateLabelText, dateText),
+                if (transaction.debit > 0)
+                  _buildAmount(
+                    debitLabelText,
+                    transaction.debit,
+                    Colors.green,
+                  ),
+                if (transaction.credit > 0)
+                  _buildAmount(
+                    creditLabelText,
+                    transaction.credit,
+                    Colors.red,
+                  ),
+                _buildAmount(
+                  balanceLabelText,
+                  transaction.runningBalance,
+                  primaryColor,
+                ),
               ],
             ),
           ],
@@ -61,20 +108,31 @@ class LedgerItemCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildAmount(String label, double value, Color color) {
-    if (value == 0) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
         Text(
-            value.toStringAsFixed(2),
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: color)
+          value.toStringAsFixed(2),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );

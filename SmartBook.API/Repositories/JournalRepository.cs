@@ -1,4 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using SmartBook.API.Data;
 using SmartBook.API.DTOs;
 using SmartBook.API.Models;
@@ -13,7 +17,6 @@ public class JournalRepository : IJournalRepository
         _context = context;
     }
 
-  
     public async Task<bool> CreateJournalEntryAsync(CreateJournalEntryDto dto)
     {
         if (dto.Details == null || !dto.Details.Any())
@@ -22,7 +25,7 @@ public class JournalRepository : IJournalRepository
         decimal totalDebit = dto.Details.Sum(d => d.Debit);
         decimal totalCredit = dto.Details.Sum(d => d.Credit);
 
-        if (Math.Abs(totalDebit - totalCredit) > 0.001m) // استخدام Math.Abs لتفادي أخطاء التقريب
+        if (Math.Abs(totalDebit - totalCredit) > 0.001m)
             throw new Exception("القيد غير متوازن ماليًا!");
 
         using var transaction = await _context.Database.BeginTransactionAsync();
@@ -33,6 +36,7 @@ public class JournalRepository : IJournalRepository
                 EntryDate = dto.EntryDate,
                 ReferenceNo = dto.ReferenceNo,
                 Description = dto.Description,
+                BusinessModule = dto.BusinessModule?.Trim(),
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -73,13 +77,15 @@ public class JournalRepository : IJournalRepository
 
     public async Task<bool> UpdateJournalEntryAsync(int entryId, CreateJournalEntryDto dto)
     {
-        // تأكد من اسم الخاصية هنا: هل هي Id أم EntryId؟
-        var entry = await _context.JournalEntries.Include(j => j.JournalDetails).FirstOrDefaultAsync(j => j.EntryId == entryId);
+        var entry = await _context.JournalEntries
+            .Include(j => j.JournalDetails)
+            .FirstOrDefaultAsync(j => j.EntryId == entryId);
         if (entry == null) return false;
 
         entry.Description = dto.Description;
         entry.EntryDate = dto.EntryDate;
         entry.ReferenceNo = dto.ReferenceNo;
+        entry.BusinessModule = dto.BusinessModule?.Trim();
 
         _context.JournalDetails.RemoveRange(entry.JournalDetails);
         foreach (var detail in dto.Details)
@@ -97,12 +103,10 @@ public class JournalRepository : IJournalRepository
 
     public async Task<LedgerResultDto> GetAccountLedgerAsync(int accountId, DateTime from, DateTime to)
     {
-        // 1. حساب الرصيد الافتتاحي (كل الحركات قبل تاريخ البداية)
         var openingBalance = await _context.JournalDetails
             .Where(d => d.AccountId == accountId && d.Entry.EntryDate < from)
             .SumAsync(d => (d.Debit ?? 0) - (d.Credit ?? 0));
 
-        // 2. جلب حركات الفترة المحددة
         var entries = await _context.JournalEntries
             .Include(e => e.JournalDetails)
             .ThenInclude(d => d.Account)
@@ -119,7 +123,6 @@ public class JournalRepository : IJournalRepository
             var myDetail = entry.JournalDetails.First(d => d.AccountId == accountId);
             var contraDetails = entry.JournalDetails.Where(d => d.AccountId != accountId).ToList();
 
-            // تحديث الرصيد التراكمي
             runningBalance += (myDetail.Debit ?? 0) - (myDetail.Credit ?? 0);
 
             transactions.Add(new LedgerTransactionDto
@@ -131,7 +134,7 @@ public class JournalRepository : IJournalRepository
                     : "قيد عام",
                 Debit = myDetail.Debit ?? 0,
                 Credit = myDetail.Credit ?? 0,
-                RunningBalance = runningBalance // إرسال الرصيد التراكمي للواجهة
+                RunningBalance = runningBalance
             });
         }
 
@@ -142,12 +145,23 @@ public class JournalRepository : IJournalRepository
         };
     }
 
-
-    public async Task<IEnumerable<JournalEntryResponseDto>> GetAllJournalEntriesAsync()
+    public async Task<IEnumerable<JournalEntryResponseDto>> GetAllJournalEntriesAsync(string? businessModule = null)
     {
-        var entries = await _context.JournalEntries
+        var query = _context.JournalEntries
             .Include(j => j.JournalDetails)
             .ThenInclude(d => d.Account)
+            .AsQueryable();
+
+        var normalizedModule = businessModule?.Trim();
+        if (!string.IsNullOrWhiteSpace(normalizedModule))
+        {
+            var lowered = normalizedModule.ToLower();
+            query = query.Where(j =>
+                j.BusinessModule != null &&
+                j.BusinessModule.Trim().ToLower() == lowered);
+        }
+
+        var entries = await query
             .OrderByDescending(j => j.CreatedAt)
             .ToListAsync();
 
@@ -156,6 +170,7 @@ public class JournalRepository : IJournalRepository
             EntryId = entry.EntryId,
             ReferenceNo = entry.ReferenceNo,
             Description = entry.Description,
+            BusinessModule = entry.BusinessModule,
             EntryDate = (DateTime)entry.EntryDate,
             TotalDebit = (decimal)entry.JournalDetails.Sum(l => l.Debit),
             TotalCredit = (decimal)entry.JournalDetails.Sum(l => l.Credit),

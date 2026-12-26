@@ -2,7 +2,9 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/smart_text.dart';
+import '../../../../../core/widgets/smart_text.dart';
+
+
 
 class JournalEntryHeaderCard extends StatelessWidget {
   final DateTime selectedDate;

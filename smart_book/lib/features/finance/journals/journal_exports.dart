@@ -50,3 +50,8 @@ export 'Widgets/list/journal_card_widget.dart';
 export 'Widgets/list/journal_list_actions.dart';
 export 'Widgets/list/journal_list_body.dart';
 export 'Widgets/list/journal_list_states.dart';
+
+
+export  '../Account/logic/AccountState.dart';
+export  '../Account/logic/account_cubit.dart';
+export  '../accounting/models/account_model.dart';

@@ -1,33 +1,104 @@
+import '../../../../../core/localization/language_keys.dart';
+import '../../../../../core/packages.dart';
+import '../../../../../core/widgets/app_text.dart';
+import '../../../../../core/widgets/smart_text.dart';
+import '../../../Account/logic/AccountState.dart';
+import '../../../Account/logic/account_cubit.dart';
+import '../../../accounting/models/account_model.dart';
+import '../../../ledger/Screans/ledger_screen.dart';
 
-import 'package:smart_book/features/finance/journals/journal_exports.dart';
+class AccountsListScreen extends StatelessWidget {
+  final bool selectionMode;
+  final ValueChanged<AccountModel>? onAccountSelected;
 
-/// Top bar for journal entry details screen.
-class JournalDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final int entryId;
-
-  const JournalDetailAppBar({
+  const AccountsListScreen({
     super.key,
-    required this.entryId,
+    this.selectionMode = false,
+    this.onAccountSelected,
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
   Widget build(BuildContext context) {
-    return AppBar(
-      title: SmartText(
-        'تفاصيل القيد #$entryId',
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 18,
-        ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const AppText(textKey: LanguageKeys.selectAccountKey),
       ),
-      centerTitle: true,
-      backgroundColor: Colors.white,
-      foregroundColor: Colors.black87,
-      elevation: 0.5,
-      surfaceTintColor: AppColors.primaryBlue,
+      body: BlocBuilder<AccountCubit, AccountState>(
+        builder: (context, state) {
+          if (state is AccountLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is AccountLoaded) {
+            if (state.accounts.isEmpty) {
+              return const Center(
+                child: AppText(textKey: LanguageKeys.noAccountsKey),
+              );
+            }
+            return RefreshIndicator(
+              onRefresh: () => context.read<AccountCubit>().fetchAccounts(),
+              child: ListView.separated(
+                itemCount: state.accounts.length,
+                separatorBuilder: (ctx, i) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final account = state.accounts[index];
+                  return ListTile(
+                    title: SmartText(
+                      account.accountName,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: SmartText('النوع: ${account.accountType}'),
+                    trailing: SmartText(
+                      account.currentBalance.toStringAsFixed(2),
+                      style: const TextStyle(
+                        color: Colors.blue,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    onTap: () {
+                      if (selectionMode) {
+                        onAccountSelected?.call(account);
+                        Navigator.pop(context, account);
+                        return;
+                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              LedgerScreen(accountId: account.accountId),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            );
+          } else if (state is AccountError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SmartText(
+                      'خطأ: ${state.message}',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          context.read<AccountCubit>().fetchAccounts(),
+                      icon: const Icon(Icons.refresh),
+                      label: const AppText(textKey: LanguageKeys.retry),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+          return const Center(
+            child: AppText(textKey: LanguageKeys.noAccountsKey),
+          );
+        },
+      ),
     );
   }
 }

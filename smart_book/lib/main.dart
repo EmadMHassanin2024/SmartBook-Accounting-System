@@ -21,6 +21,7 @@ import 'features/auth/screens/sign_up_screen.dart';
 import 'features/finance/adjustments/logic/adjustment_cubit.dart';
 import 'features/finance/income_statement/data/repositories/income_statement_repository.dart';
 import 'features/finance/income_statement/logic/income_statement_cubit.dart';
+import 'features/finance/ledger/Screans/ledger_screen.dart';
 import 'features/finance/repositories/FinancialReportsRepository.dart';
 import 'features/inventory/logic/InventoryCubit.dart';
 import 'features/pos/data/Repository/PosRepository.dart';
@@ -79,7 +80,10 @@ class SmartBookApp extends StatelessWidget {
           create: (_) => sl<JournalListCubit>()..initialize(),
         ),
 
-        BlocProvider<LedgerCubit>(create: (_) => LedgerCubit(sl<FinancialReportsRepository>())),
+
+        BlocProvider<LedgerCubit>(
+          create: (_) => sl<LedgerCubit>(),
+        ),
         BlocProvider<AdjustmentCubit>(create: (context) => AdjustmentCubit(sl<FinancialReportsRepository>())),
         BlocProvider<PosCubit>(create: (context)
         => PosCubit(sl<PosRepository>(),

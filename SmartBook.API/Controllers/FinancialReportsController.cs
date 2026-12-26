@@ -50,23 +50,29 @@ namespace SmartBook.API.Controllers // تأكد من وجود مسار الـ Na
         }
 
         [HttpGet("Accounts")]
-  
         public async Task<IActionResult> GetAccounts()
         {
-        
-           var accounts = await _repo.GetAllAccountsAsync(); // أو اسم الدالة عندك
+            var accounts = await _repo.GetAllAccountsAsync(); // أو اسم الدالة عندك
             return Ok(new { success = true, data = accounts });
         }
-       
 
         [HttpGet("Ledger")]
-        public async Task<IActionResult> GetLedger(int accountId, DateTime from, DateTime to)
+        public async Task<IActionResult> GetLedger(
+            [FromQuery] int accountId,
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null)
         {
-            // هذا هو الرابط الذي سنختبره في Postman لاحقاً
-            var ledger = await _repo.GetAccountLedgerAsync(accountId, from, to);
-            return Ok(new { success = true, data = ledger }); // إرجاع القائمة داخل كائن لتطابق "المنطق الذكي" في Flutter
+            if (accountId <= 0)
+                return BadRequest(new { success = false, message = "رقم الحساب غير صالح." });
+
+            DateTime? startDate = from?.Date;
+            DateTime? endDate = to?.Date;
+
+            if (startDate.HasValue && endDate.HasValue && endDate.Value < startDate.Value)
+                return BadRequest(new { success = false, message = "تاريخ النهاية يجب أن يكون بعد أو مساوياً لتاريخ البداية." });
+
+            var ledger = await _repo.GetAccountLedgerAsync(accountId, startDate, endDate);
+            return Ok(new { success = true, data = ledger });
         }
-
-
     }
 }

@@ -15,8 +15,11 @@ class JournalDetailScreen extends StatelessWidget {
     final double totalCredit = JournalDetailCubit.calculateTotalCredit(details);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: JournalDetailAppBar(entryId: journal.entryId),
+      backgroundColor:  const Color(0xFFF5F7FA),
+      appBar: AppBar(
+        title: Text('تفاصيل القيد #${journal.entryId}'),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           JournalHeader(

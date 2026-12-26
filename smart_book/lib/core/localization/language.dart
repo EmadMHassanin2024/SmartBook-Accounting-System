@@ -127,7 +127,19 @@ class AppLanguages {
       LanguageKeys.accountKey :LanguageAR.accountKeyAR,
       LanguageKeys.debitKey  :LanguageAR.debitKeyAR,
       LanguageKeys.creditKey :LanguageAR.creditKeyAR,
+      LanguageKeys.selectAccountKey  :LanguageAR.selectAccountKeyAR,
+      LanguageKeys.noAccountsKey :LanguageAR.noAccountsKeyAR,
+  LanguageKeys.finalBalanceLabelKey :LanguageAR.finalBalanceLabelKeyAR,
+      LanguageKeys.accountsLoadErrorKey: LanguageAR.accountsLoadErrorKeyAR,
+      LanguageKeys.noAccountsFoundKey: LanguageAR.noAccountsFoundKeyAR,
+      LanguageKeys.pullToRefreshAccountsKey: LanguageAR
+          .pullToRefreshAccountsKeyAR,
+      LanguageKeys.accountCodeKey: LanguageAR.accountCodeKeyAR,
 
+      LanguageKeys.selectAccountToViewLedgerKey: LanguageAR
+          .selectAccountToViewLedgerKeyAR,
+      LanguageKeys.noDataFoundKey: LanguageAR.noDataFoundKeyAR,
+      LanguageKeys.ledgerTitleKey: LanguageAR.ledgerTitleKeyAR,
 
     },
     'en': {
@@ -248,7 +260,20 @@ class AppLanguages {
   LanguageKeys.debitKey  :LanguageEN.debitKeyEN,
   LanguageKeys.creditKey :LanguageEN.creditKeyEN,
 
+  LanguageKeys.selectAccountKey  :LanguageEN.selectAccountKeyEN,
+  LanguageKeys.noAccountsKey :LanguageEN.noAccountsKeyEN,
+      LanguageKeys.finalBalanceLabelKey :LanguageEN.finalBalanceLabelKeyEN,
 
+      LanguageKeys.accountsLoadErrorKey: LanguageEN.accountsLoadErrorKeyEN,
+      LanguageKeys.noAccountsFoundKey: LanguageEN.noAccountsFoundKeyEN,
+      LanguageKeys.pullToRefreshAccountsKey: LanguageEN
+          .pullToRefreshAccountsKeyEN,
+      LanguageKeys.accountCodeKey: LanguageEN.accountCodeKeyEN,
+
+      LanguageKeys.selectAccountToViewLedgerKey: LanguageEN
+          .selectAccountToViewLedgerKeyEN,
+      LanguageKeys.noDataFoundKey: LanguageEN.noDataFoundKeyEN,
+      LanguageKeys.ledgerTitleKey: LanguageEN.ledgerTitleKeyEN,
 
 
 

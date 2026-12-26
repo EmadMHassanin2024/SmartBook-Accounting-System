@@ -7,11 +7,19 @@ import 'journal_entry_state.dart';
 
 class JournalEntryCubit extends Cubit<JournalEntryState> {
   final JournalRepository _journalRepository;
+  final String? businessModule;
 
-  JournalEntryCubit(this._journalRepository) : super(JournalEntryState());
+  JournalEntryCubit(
+      this._journalRepository, {
+        this.businessModule,
+      }) : super(JournalEntryState());
 
   void changeDate(DateTime date) {
-    emit(state.copyWith(selectedDate: date, status: JournalEntryStatus.initial, clearFeedback: true));
+    emit(state.copyWith(
+      selectedDate: date,
+      status: JournalEntryStatus.initial,
+      clearFeedback: true,
+    ));
   }
 
   void selectAccount({required int id, required String name}) {
@@ -72,6 +80,7 @@ class JournalEntryCubit extends Cubit<JournalEntryState> {
         referenceNo: refNo.trim().isEmpty ? null : refNo.trim(),
         description: description.trim(),
         entryDate: state.selectedDate.toIso8601String(),
+        businessModule: businessModule,
         totalDebit: state.totalDebit,
         totalCredit: state.totalCredit,
         details: state.lines,

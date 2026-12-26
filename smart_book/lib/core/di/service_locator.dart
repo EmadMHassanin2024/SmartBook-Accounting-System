@@ -4,6 +4,7 @@ import '../../features/finance/adjustments/logic/adjustment_cubit.dart';
 import '../../features/finance/income_statement/data/repositories/income_statement_repository.dart';
 import '../../features/finance/journals/logic/JournalListCubit.dart';
 import '../../features/finance/journals/repositories/JournalRepository.dart';
+import '../../features/finance/ledger/logic/ledger_cubit.dart';
 import '../../features/finance/repositories/FinancialReportsRepository.dart';
 import '../../features/inventory/logic/InventoryCubit.dart';
 import '../../features/inventory/logic/add_product_cubit.dart';
@@ -83,6 +84,12 @@ Future<void> setupLocator() async {
   if (!sl.isRegistered<JournalListCubit>()) {
     sl.registerFactory<JournalListCubit>(
           () => JournalListCubit(),
+    );
+  }
+
+  if (!sl.isRegistered<LedgerCubit>()) {
+    sl.registerFactory<LedgerCubit>(
+          () => LedgerCubit(repository: sl<FinancialReportsRepository>()),
     );
   }
 }

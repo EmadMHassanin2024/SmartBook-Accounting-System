@@ -10,12 +10,17 @@ class JournalListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? initialActivity = context.read<InventoryCubit>().activityName ?? businessModule;
+    final String? initialActivity =
+        context.read<InventoryCubit>().activityName ?? businessModule;
+    final String? effectiveModule = businessModule ?? initialActivity;
+
     return BlocProvider<JournalListCubit>(
-      create: (_) => sl<JournalListCubit>()..fetchJournals(
+      create: (_) => sl<JournalListCubit>()
+        ..fetchJournals(
           showLoading: true,
           currentActivityName: initialActivity,
-          businessModule: businessModule,
+          businessModule: effectiveModule,
+          clearModuleFilter: effectiveModule == null,
         ),
       child: Builder(
         builder: (screenContext) {
@@ -66,13 +71,13 @@ class JournalListScreen extends StatelessWidget {
                 onRefresh: ({bool showLoading = false}) =>
                     JournalListActions.refresh(
                       screenContext,
-                      businessModule: businessModule,
+                      businessModule: effectiveModule,
                       showLoading: showLoading,
                     ),
                 onJournalTap: (journal) => JournalListActions.openDetails(
                   screenContext,
                   journal,
-                  businessModule: businessModule,
+                  businessModule: effectiveModule,
                 ),
                 onDeleteJournal: (entryId) =>
                     JournalListActions.deleteJournal(screenContext, entryId),
@@ -82,7 +87,7 @@ class JournalListScreen extends StatelessWidget {
                 foregroundColor: Colors.white,
                 onPressed: () => JournalListActions.openCreateEntry(
                   screenContext,
-                  businessModule: businessModule,
+                  businessModule: effectiveModule,
                 ),
                 icon: const Icon(Icons.add, size: 22),
                 label: const AppText(

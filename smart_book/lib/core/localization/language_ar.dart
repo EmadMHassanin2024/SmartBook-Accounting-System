@@ -130,10 +130,21 @@ class LanguageAR {
   static const String accountKeyAR = 'account';
   static const String debitKeyAR = 'debit';
   static const String creditKeyAR = 'credit';
+  static const String selectAccountKeyAR  = 'اختر الحساب';
+  static const String noAccountsKeyAR  = 'لا توجد حسابات';
+  static const String finalBalanceLabelKeyAR   = 'الرصيد الختامي';
+
+  static const String accountsLoadErrorKeyAR = 'حدث خطأ أثناء تحميل الحسابات';
+  static const String noAccountsFoundKeyAR = 'لا توجد حسابات';
+  static const String pullToRefreshAccountsKeyAR = 'اسحب الشاشة لأسفل لإعادة تحميل الحسابات';
+  static const String accountCodeKeyAR = 'كود';
+  static const String selectAccountToViewLedgerKeyAR = 'اختر حساباً لعرض دفتر الأستاذ';
+  static const String noDataFoundKeyAR = 'لا توجد حركات';
+  static const String ledgerTitleKeyAR = 'دفتر الأستاذ';
+  }
 
 
 
 
 
 
-}

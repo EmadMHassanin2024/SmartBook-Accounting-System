@@ -24,11 +24,11 @@ class InventoryCubit extends Cubit<InventoryState> {
       final activeModule = settings.activeBusinessModule.name;
       _activityName = activeModule.trim().isNotEmpty ? activeModule.trim() : null;
 
-      debugPrint('🏷️ InventoryCubit.initialize -> _activityName: $_activityName');
+
       if (isClosed) return;
       await fetchProducts(businessModule: activeModule);
     } catch (e) {
-      debugPrint('⚠️ InventoryCubit.initialize error: $e, _activityName: $_activityName');
+
       if (isClosed) return;
       await fetchProducts();
     }
@@ -38,7 +38,7 @@ class InventoryCubit extends Cubit<InventoryState> {
     if (businessModule != null && businessModule.trim().isNotEmpty) {
       _activityName = businessModule.trim();
     }
-    debugPrint('📦 InventoryCubit.fetchProducts -> _activityName: $_activityName, businessModule: $businessModule');
+
     if (isClosed) return;
     emit(InventoryLoading());
     try {

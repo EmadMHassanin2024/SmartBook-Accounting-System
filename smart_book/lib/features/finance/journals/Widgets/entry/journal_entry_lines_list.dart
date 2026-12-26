@@ -2,8 +2,8 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/smart_text.dart';
-import '../models/JournalDetailModel.dart';
+import '../../../../../core/widgets/smart_text.dart';
+import '../../models/JournalDetailModel.dart';
 
 class JournalEntryLinesList extends StatelessWidget {
   final List<JournalDetailModel> lines;

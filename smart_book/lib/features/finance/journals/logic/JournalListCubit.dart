@@ -11,18 +11,19 @@ class JournalListCubit extends Cubit<JournalListState> {
 
   String? _activityName;
   String? _selectedModule;
+  bool _filterByModuleEnabled = true;
   String _lastQuery = '';
   List<JournalModel> _allJournals = [];
 
   String? get activityName => _activityName;
-
-
+  String? get selectedModule => _selectedModule;
+  bool get isShowingAllModules => !_filterByModuleEnabled;
 
   JournalListCubit({
     String? initialActivity,
     String? initialModule,
-  })  : _activityName = initialActivity,
-        _selectedModule = initialModule,
+  })  : _activityName = _normalize(initialActivity),
+        _selectedModule = _normalize(initialModule),
         super(JournalListInitial());
 
   Future<void> initialize() async {
@@ -36,35 +37,37 @@ class JournalListCubit extends Cubit<JournalListState> {
         _activityName = activeModule;
         _selectedModule ??= activeModule;
       }
-
-      if (isClosed) return;
-      await fetchJournals(
-        showLoading: true,
-        currentActivityName: _activityName,
-        businessModule: _selectedModule,
-      );
     } catch (_) {
-      if (isClosed) return;
-      await fetchJournals(
-        showLoading: true,
-        currentActivityName: _activityName,
-        businessModule: _selectedModule,
-      );
+      // المتابعة بالقيم الابتدائية في حال فشل قراءة الإعدادات
     }
+
+    if (isClosed) return;
+    await fetchJournals(
+      showLoading: true,
+      currentActivityName: _activityName,
+      businessModule: _selectedModule,
+    );
   }
 
   Future<void> fetchJournals({
     bool showLoading = true,
     String? currentActivityName,
     String? businessModule,
+    bool clearModuleFilter = false,
   }) async {
     if (isClosed) return;
 
     if (currentActivityName != null && currentActivityName.trim().isNotEmpty) {
       _activityName = currentActivityName.trim();
     }
-    if (businessModule != null && businessModule.trim().isNotEmpty) {
-      _selectedModule = businessModule.trim();
+
+    if (clearModuleFilter) {
+      _filterByModuleEnabled = false;
+      _selectedModule = null;
+    } else if (businessModule != null) {
+      final trimmed = businessModule.trim();
+      _selectedModule = trimmed.isEmpty ? null : trimmed;
+      _filterByModuleEnabled = _selectedModule != null;
     }
 
     if (showLoading) {
@@ -87,14 +90,17 @@ class JournalListCubit extends Cubit<JournalListState> {
 
   void updateActivity(String? newActivityName) {
     if (isClosed) return;
-    if (newActivityName != null && newActivityName.trim().isNotEmpty) {
-      _activityName = newActivityName.trim();
-      _selectedModule = newActivityName.trim();
+    final trimmed = newActivityName?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      _activityName = trimmed;
+      _selectedModule = trimmed;
+      _filterByModuleEnabled = true;
     }
     fetchJournals(
       showLoading: true,
       currentActivityName: _activityName,
       businessModule: _selectedModule,
+      clearModuleFilter: !_filterByModuleEnabled,
     );
   }
 
@@ -108,23 +114,36 @@ class JournalListCubit extends Cubit<JournalListState> {
 
   void filterByModule(String? module) {
     if (isClosed) return;
-    _selectedModule = module;
-    if (_allJournals.isEmpty && state is! JournalListLoaded) return;
+    final trimmed = module?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      _filterByModuleEnabled = false;
+      _selectedModule = null;
+    } else {
+      _filterByModuleEnabled = true;
+      _selectedModule = trimmed;
+    }
 
+    if (_allJournals.isEmpty && state is! JournalListLoaded) return;
     _applyFilters();
   }
 
   void _applyFilters() {
     if (isClosed) return;
 
-    final String? normalizedModule = _normalize(_selectedModule ?? _activityName);
+    final String? normalizedModule = _filterByModuleEnabled
+        ? _normalize(_selectedModule ?? _activityName)
+        : null;
     final String trimmedQuery = _lastQuery.trim().toLowerCase();
 
     final filteredList = _allJournals.where((journal) {
-      final String entryModule = journal.cleanModuleTag.toLowerCase();
+      if (normalizedModule != null) {
+        final String cleanTag = _normalize(journal.cleanModuleTag) ?? '';
+        final String rawModule = _normalize(journal.businessModule) ?? '';
 
-      if (normalizedModule != null && entryModule != normalizedModule) {
-        return false;
+        final bool matchesModule =
+            cleanTag == normalizedModule || rawModule == normalizedModule;
+
+        if (!matchesModule) return false;
       }
 
       if (trimmedQuery.isEmpty) return true;
@@ -137,7 +156,7 @@ class JournalListCubit extends Cubit<JournalListState> {
     emit(JournalListLoaded(filteredList));
   }
 
-  String? _normalize(String? value) {
+  static String? _normalize(String? value) {
     if (value == null) return null;
     final trimmed = value.trim();
     if (trimmed.isEmpty || trimmed.toLowerCase() == 'null') return null;
@@ -154,6 +173,7 @@ class JournalListCubit extends Cubit<JournalListState> {
         showLoading: false,
         currentActivityName: _activityName,
         businessModule: _selectedModule,
+        clearModuleFilter: !_filterByModuleEnabled,
       );
     } catch (e) {
       if (isClosed) return;

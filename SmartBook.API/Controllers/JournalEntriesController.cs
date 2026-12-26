@@ -19,13 +19,14 @@ namespace SmartBook.API.Controllers
             _repo = repo;
         }
 
+       
+
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] string? businessModule = null)
         {
             try
             {
-                // استدعاء دالة الجلب من الـ Repository
-                var entries = await _repo.GetAllJournalEntriesAsync();
+                var entries = await _repo.GetAllJournalEntriesAsync(businessModule);
                 return Ok(new { success = true, data = entries });
             }
             catch (Exception ex)
@@ -33,8 +34,6 @@ namespace SmartBook.API.Controllers
                 return BadRequest(new { success = false, message = ex.Message });
             }
         }
-
-      
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateJournalEntryDto dto)
         {

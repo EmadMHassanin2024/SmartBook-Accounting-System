@@ -2,8 +2,8 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/smart_text.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/widgets/smart_text.dart';
 
 class JournalEntrySummaryBar extends StatelessWidget {
   final double totalDebit;
@@ -33,49 +33,59 @@ class JournalEntrySummaryBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SmartText(
-                    'المدين',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  SmartText(
-                    totalDebit.toStringAsFixed(2),
-                    style: const TextStyle(
-                      color: Colors.green,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      fontFeatures: [FontFeature.tabularFigures()],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SmartText(
+                      'المدين',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
-                  ),
-                ],
-              ),
-              Icon(
-                isBalanced
-                    ? Icons.check_circle_outline
-                    : Icons.error_outline,
-                color: isBalanced ? Colors.green : Colors.orange,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const SmartText(
-                    'الدائن',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  SmartText(
-                    totalCredit.toStringAsFixed(2),
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                    SmartText(
+                      totalDebit.toStringAsFixed(2),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Icon(
+                  isBalanced
+                      ? Icons.check_circle_outline
+                      : Icons.error_outline,
+                  color: isBalanced ? Colors.green : Colors.orange,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const SmartText(
+                      'الدائن',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    SmartText(
+                      totalCredit.toStringAsFixed(2),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
