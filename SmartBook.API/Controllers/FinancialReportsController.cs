@@ -57,16 +57,20 @@ namespace SmartBook.API.Controllers // تأكد من وجود مسار الـ Na
            var accounts = await _repo.GetAllAccountsAsync(); // أو اسم الدالة عندك
             return Ok(new { success = true, data = accounts });
         }
-       
+
 
         [HttpGet("Ledger")]
-        public async Task<IActionResult> GetLedger(int accountId, DateTime from, DateTime to)
+        public async Task<IActionResult> GetLedger(
+    [FromQuery] int accountId,
+    [FromQuery] DateTime? from = null,
+    [FromQuery] DateTime? to = null)
         {
-            // هذا هو الرابط الذي سنختبره في Postman لاحقاً
-            var ledger = await _repo.GetAccountLedgerAsync(accountId, from, to);
-            return Ok(new { success = true, data = ledger }); // إرجاع القائمة داخل كائن لتطابق "المنطق الذكي" في Flutter
-        }
+            if (accountId <= 0)
+                return BadRequest(new { success = false, message = "رقم الحساب غير صالح." });
 
+            var data = await _repo.GetAccountLedgerAsync(accountId, from, to);
+            return Ok(new { success = true, data });
+        }
 
     }
 }
