@@ -128,5 +128,15 @@ class LanguageEN {
   static const String accountKeyEN = 'account';
   static const String debitKeyEN = 'debit';
   static const String creditKeyEN = 'credit';
+  static const String selectAccountKeyEN = 'select_account';
+  static const String noAccountsKeyEN = 'no_accounts';
+  static const String finalBalanceLabelKeyEN   = 'final_balance';
 
-}
+  static const String accountsLoadErrorKeyEN  = 'accounts_load_error';
+  static const String noAccountsFoundKeyEN  = 'no_accounts_found';
+  static const String pullToRefreshAccountsKeyEN  = 'pull_to_refresh_accounts';
+  static const String accountCodeKeyEN  = 'account_code';
+  static const String selectAccountToViewLedgerKeyEN  = 'select_account_to_view_ledger';
+  static const String noDataFoundKeyEN  = 'no_data_found';
+  static const String ledgerTitleKeyEN  = 'ledger_title';
+  }

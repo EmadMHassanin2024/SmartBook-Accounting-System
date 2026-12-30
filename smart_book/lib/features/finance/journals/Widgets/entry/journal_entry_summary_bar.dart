@@ -2,8 +2,9 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/smart_text.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/widgets/smart_text.dart';
+
 
 class JournalEntrySummaryBar extends StatelessWidget {
   final double totalDebit;

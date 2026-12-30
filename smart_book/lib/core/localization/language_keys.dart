@@ -124,6 +124,18 @@ class LanguageKeys {
   static const String debitKey = 'debit';
   static const String creditKey = 'credit';
 
+  static const String selectAccountKey = 'select_account';
+  static const String noAccountsKey = 'no_accounts';
+  static const String finalBalanceLabelKey  = 'final_balance';
+
+  static const String accountsLoadErrorKey = 'accounts_load_error';
+  static const String noAccountsFoundKey = 'no_accounts_found';
+  static const String pullToRefreshAccountsKey = 'pull_to_refresh_accounts';
+  static const String accountCodeKey = 'account_code';
+  static const String selectAccountToViewLedgerKey = 'select_account_to_view_ledger';
+  static const String noDataFoundKey = 'no_data_found';
+  static const String ledgerTitleKey = 'ledger_title';
+  }
 
 
-}
+

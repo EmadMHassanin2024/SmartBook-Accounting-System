@@ -7,7 +7,7 @@ import '../../finance/Account/screens/AccountsListScreen.dart';
 import '../../finance/TrialBalance/Screans/TrialBalanceScreen.dart';
 import '../../contacts/screens/contacts_list_screen.dart';
 import '../../finance/accounting/models/voucher_model.dart';
-import '../../finance/accounting/screens/chart_of_accounts_screen.dart';
+import '../../finance/account/screens/chart_of_accounts_screen.dart';
 import '../../finance/accounting/screens/payment_voucher_screen.dart';
 import '../../finance/adjustments/screens/add_adjustment_screen.dart';
 import '../../finance/income_statement/screens/income_statement_screen.dart';

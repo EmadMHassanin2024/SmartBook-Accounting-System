@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/smart_text.dart';
+import '../../../../../core/widgets/smart_text.dart';
+
 
 class JournalEntryLineComposerCard extends StatelessWidget {
   final int selectedAccountId;

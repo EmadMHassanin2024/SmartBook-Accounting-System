@@ -1,7 +1,8 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
-import '../../../../core/widgets/journal_entry_lines_section.dart';
-import '../../../../core/widgets/journal_entry_summary_section.dart';
+import '../../../../../core/widgets/journal_entry_lines_section.dart';
+import '../../../../../core/widgets/journal_entry_summary_section.dart';
+
 
 /// يعرض محتوى شاشة إدخال القيد المحاسبي من بيانات الرأس والسطور والملخص السفلي.
 class JournalEntryBody extends StatelessWidget {

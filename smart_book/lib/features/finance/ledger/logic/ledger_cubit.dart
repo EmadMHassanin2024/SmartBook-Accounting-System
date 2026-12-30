@@ -182,10 +182,7 @@ class LedgerCubit extends Cubit<LedgerState> {
     emit(_buildState(base: state));
 
     try {
-      final moduleFilter = _filterByModuleEnabled
-          ? (_selectedModule ?? _activityName)
-          : null;
-      final loaded = await repository.getAccounts(businessModule: moduleFilter);
+      final loaded = await repository.getAccounts();
       if (isClosed) return;
 
       _allAccounts = List<AccountModel>.from(loaded);
@@ -212,9 +209,16 @@ class LedgerCubit extends Cubit<LedgerState> {
 
   void _applyAccountFilters() {
     if (isClosed) return;
-    // يُبقي القائمة كما هي لحين إضافة حقل نشاط صريح في AccountModel؛
-    // وعند توفره يمكنك تصفية _allAccounts حسب _selectedModule ?? _activityName.
-    accounts = List<AccountModel>.from(_allAccounts);
+
+    final filtered = List<AccountModel>.from(_allAccounts);
+    accounts = filtered;
+
+    if (selectedAccountId != null &&
+        !filtered.any((a) => a.accountId == selectedAccountId)) {
+      selectedAccountId = null;
+      isAccountsPickerOpen = true;
+    }
+
     emit(_buildState(base: state));
   }
 
@@ -270,7 +274,6 @@ class LedgerCubit extends Cubit<LedgerState> {
         accountId,
         fromDate: from,
         toDate: to,
-        businessModule: businessModule,
       );
 
       if (isClosed) return;

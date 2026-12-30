@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+
 import 'package:smart_book/features/auth/auth_exports.dart';
+
 
 import 'app_routes.dart';
 
@@ -19,13 +20,14 @@ class AppRouter {
         );
 
       case AppRoutes.main:
-      // استبدلها بشاشتك الرئيسية الفعليّة (مثل HomeScreen أو MainScreen)
         return MaterialPageRoute(
           builder: (_) => const Scaffold(
             body: Center(child: Text('Main Screen')),
           ),
           settings: settings,
         );
+
+
 
       default:
         return MaterialPageRoute(

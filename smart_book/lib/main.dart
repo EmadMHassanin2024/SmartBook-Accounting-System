@@ -79,7 +79,10 @@ class SmartBookApp extends StatelessWidget {
           create: (_) => sl<JournalListCubit>()..initialize(),
         ),
 
-        BlocProvider<LedgerCubit>(create: (_) => LedgerCubit(sl<FinancialReportsRepository>())),
+
+        BlocProvider<LedgerCubit>(
+          create: (_) => LedgerCubit(repository: sl<FinancialReportsRepository>()),
+        ),
         BlocProvider<AdjustmentCubit>(create: (context) => AdjustmentCubit(sl<FinancialReportsRepository>())),
         BlocProvider<PosCubit>(create: (context)
         => PosCubit(sl<PosRepository>(),

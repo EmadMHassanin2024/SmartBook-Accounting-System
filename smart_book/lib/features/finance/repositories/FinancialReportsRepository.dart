@@ -100,26 +100,41 @@ class FinancialReportsRepository {
   }
 
   // 5. جلب دفتر الأستاذ (تم التعديل للتعامل مع هيكل JSON الجديد)
-  Future<List<LedgerTransaction>> getAccountLedger(int accountId, String fromDate, String toDate) async {
-    final String url = '$baseUrl/FinancialReports/Ledger?accountId=$accountId&from=$fromDate&to=$toDate';
+
+  Future<List<LedgerTransaction>> getAccountLedger(
+      int accountId, {
+        String? fromDate,
+        String? toDate,
+      }) async {
+    final queryParams = <String, String>{
+      'accountId': accountId.toString(),
+      if (fromDate != null && fromDate.trim().isNotEmpty) 'from': fromDate.trim(),
+      if (toDate != null && toDate.trim().isNotEmpty) 'to': toDate.trim(),
+    };
+
+    final uri = Uri.parse('$baseUrl/FinancialReports/Ledger').replace(
+      queryParameters: queryParams,
+    );
 
     final response = await http.get(
-      Uri.parse(url),
+      uri,
       headers: await _getHeaders(),
     );
 
     if (response.statusCode == 200) {
-      // هنا نقوم بفك التشفير والتعامل مع الغلاف
-      final Map<String, dynamic> responseBody = json.decode(response.body);
+      final decoded = json.decode(response.body);
+      final List<dynamic> dataList = decoded is Map<String, dynamic>
+          ? (decoded['data'] as List<dynamic>? ?? const [])
+          : (decoded as List<dynamic>? ?? const []);
 
-      // نصل للقائمة الموجودة داخل مفتاح "data"
-      final List<dynamic> dataList = responseBody['data'] as List<dynamic>? ?? [];
-
-      // نحولها إلى قائمة من الموديلات
-      return dataList.map((json) => LedgerTransaction.fromJson(json as Map<String, dynamic>)).toList();
+      return dataList
+          .map((item) => LedgerTransaction.fromJson(item as Map<String, dynamic>))
+          .toList();
     } else {
-      throw Exception("خطأ ${response.statusCode}: ${response.body}");
+      throw Exception('خطأ ${response.statusCode}: ${response.body}');
     }
   }
+
+
 }
 

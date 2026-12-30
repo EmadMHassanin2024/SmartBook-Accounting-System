@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_book/core/theme/app_colors.dart';
@@ -7,31 +6,17 @@ import 'package:smart_book/l10n/app_localizations.dart';
 import 'package:smart_book/features/auth/widgets/auth_app_bar.dart';
 import 'package:smart_book/features/contacts/screens/contacts_list_screen.dart';
 import 'package:smart_book/features/finance/accounting/models/voucher_model.dart';
-
-import 'package:smart_book/features/finance/accounting/screens/chart_of_accounts_screen.dart';
-
 import 'package:smart_book/features/finance/accounting/screens/payment_voucher_screen.dart';
-
 import 'package:smart_book/features/finance/journals/Screans/JournalListScreen.dart';
-
 import 'package:smart_book/features/finance/Account/screens/AccountsListScreen.dart';
-
 import 'package:smart_book/features/finance/TrialBalance/Screans/TrialBalanceScreen.dart';
-
 import 'package:smart_book/features/inventory/screens/items_list_screen.dart';
-
 import 'package:smart_book/features/invoices/screens/invoices_list_screen.dart';
-
 import 'package:smart_book/features/pos/presentation/screens/pos_screen.dart';
-
 import 'package:smart_book/features/system_config/data/models/core_module.dart';
-
 import 'package:smart_book/features/system_config/data/models/system_settings_model.dart';
-
 import 'package:smart_book/features/system_config/logic/system_configuration_cubit.dart';
-
 import 'package:smart_book/features/system_config/logic/system_configuration_state.dart';
-
 import 'package:smart_book/features/system_config/presentation/screens/system_config_screen.dart';
 
 class _NavigationItem {
@@ -64,7 +49,6 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 👈 تم جعل الاستدعاء آمناً لمنع خطأ الـ Null
     final lang = AppLocalizations.of(context);
 
     return BlocBuilder<SystemConfigurationCubit, SystemConfigurationState>(
@@ -84,22 +68,14 @@ class _MainScreenState extends State<MainScreen> {
           appBar: const AuthAppBar(
             primaryColor: AppColors.primaryBlue,
           ),
-
-          // الصفحة الحالية
           body: navigationItems.isEmpty
               ? _buildEmptyConfigurationScreen()
               : navigationItems[_currentIndex].page,
-
-          // ========================================================
-          // Drawer
-          // ========================================================
           drawer: _buildGlobalDrawer(
             context,
             lang,
             settings,
           ),
-
-          // Bottom Navigation
           bottomNavigationBar: navigationItems.isEmpty
               ? null
               : BottomNavigationBar(
@@ -145,7 +121,6 @@ class _MainScreenState extends State<MainScreen> {
         page: SystemConfigurationScreen(),
       ),
     );
-    // POS
 
     if (settings.hasCoreModule(CoreModule.pos)) {
       items.add(
@@ -157,10 +132,6 @@ class _MainScreenState extends State<MainScreen> {
         ),
       );
     }
-
-// =============================================================
-// Inventory
-// =============================================================
 
     if (settings.hasCoreModule(CoreModule.inventory)) {
       items.add(
@@ -184,16 +155,12 @@ class _MainScreenState extends State<MainScreen> {
       );
     }
 
-// =============================================================
-// Accounting
-// =============================================================
-
     if (settings.hasCoreModule(CoreModule.accounting)) {
       items.add(
         const _NavigationItem(
           title: 'الحسابات',
           icon: Icons.account_tree,
-          page: ChartOfAccountsScreen(),
+          page: AccountsListScreen(),
           requiredModule: CoreModule.accounting,
         ),
       );
@@ -201,10 +168,6 @@ class _MainScreenState extends State<MainScreen> {
 
     return items;
   }
-
-// ===============================================================
-// Global Drawer
-// ===============================================================
 
   Widget _buildGlobalDrawer(
       BuildContext context,
@@ -215,10 +178,6 @@ class _MainScreenState extends State<MainScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-// ========================================================
-// Header
-// ========================================================
-
           DrawerHeader(
             decoration: const BoxDecoration(
               color: AppColors.primaryBlue,
@@ -227,7 +186,7 @@ class _MainScreenState extends State<MainScreen> {
               child: Text(
                 settings.companyName.isNotEmpty
                     ? settings.companyName
-                    : (lang?.appName ?? 'Smart Book'), // 👈 استخدام آمن مع قيمة بديلة
+                    : (lang?.appName ?? 'Smart Book'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -236,11 +195,6 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ),
           ),
-
-// ========================================================
-// POS
-// ========================================================
-
           if (settings.hasCoreModule(CoreModule.pos))
             _buildDrawerItem(
               context,
@@ -248,11 +202,6 @@ class _MainScreenState extends State<MainScreen> {
               Icons.point_of_sale,
               const POSScreen(),
             ),
-
-// ========================================================
-// Inventory
-// ========================================================
-
           if (settings.hasCoreModule(CoreModule.inventory))
             _buildDrawerItem(
               context,
@@ -260,11 +209,6 @@ class _MainScreenState extends State<MainScreen> {
               Icons.inventory_2,
               const ItemsListScreen(),
             ),
-
-// ========================================================
-// Sales
-// ========================================================
-
           if (settings.hasCoreModule(CoreModule.sales))
             _buildDrawerItem(
               context,
@@ -272,17 +216,12 @@ class _MainScreenState extends State<MainScreen> {
               Icons.receipt_long,
               const InvoicesListScreen(),
             ),
-
-// ========================================================
-// Accounting
-// ========================================================
-
           if (settings.hasCoreModule(CoreModule.accounting)) ...[
             _buildDrawerItem(
               context,
               'الدليل المحاسبي',
               Icons.account_tree,
-              const ChartOfAccountsScreen(),
+              const AccountsListScreen(),
             ),
             _buildDrawerItem(
               context,
@@ -319,11 +258,6 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ),
           ],
-
-// ========================================================
-// CRM
-// ========================================================
-
           if (settings.hasCoreModule(CoreModule.crm))
             _buildDrawerItem(
               context,
@@ -335,10 +269,6 @@ class _MainScreenState extends State<MainScreen> {
       ),
     );
   }
-
-// ===============================================================
-// Drawer Item
-// ===============================================================
 
   Widget _buildDrawerItem(
       BuildContext context,
@@ -353,10 +283,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       title: Text(title),
       onTap: () {
-        // إغلاق Drawer
         Navigator.pop(context);
-
-        // فتح الصفحة
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -366,10 +293,6 @@ class _MainScreenState extends State<MainScreen> {
       },
     );
   }
-
-// ===============================================================
-// Empty Configuration Screen
-// ===============================================================
 
   Widget _buildEmptyConfigurationScreen() {
     return const Center(
@@ -399,4 +322,3 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
-
