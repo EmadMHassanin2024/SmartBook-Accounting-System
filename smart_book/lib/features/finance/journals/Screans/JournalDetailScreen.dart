@@ -1,5 +1,7 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../core/packages.dart';
+
 class JournalDetailScreen extends StatelessWidget {
   final JournalModel journal;
 

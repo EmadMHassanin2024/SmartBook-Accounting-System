@@ -139,4 +139,11 @@ class LanguageEN {
   static const String selectAccountToViewLedgerKeyEN  = 'select_account_to_view_ledger';
   static const String noDataFoundKeyEN  = 'no_data_found';
   static const String ledgerTitleKeyEN  = 'ledger_title';
+  static const String noDataKeyEN = 'No data available';
+  static const String codeKeyEN = 'Code';
+  static const String reportDateKeyEN = 'report_date';
+  static const String changeDateKeyEN = 'change_date';
+  static const String ledgerKeyEN = 'ledger';
+  static const String accountDetailsKeyEN = 'account_details';
+
   }

@@ -23,16 +23,20 @@ class TrialBalanceItem extends Equatable {
     required this.balanceCredit,
   });
 
-  factory TrialBalanceItem.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString()) ?? 0.0;
+  }
+
+  factory TrialBalanceItem.fromJson(Map<String, dynamic> json) {
     return TrialBalanceItem(
       accountCode: json['accountCode']?.toString() ?? '',
-      accountName: json['accountName']?.toString() ?? 'غير معروف',
-      totalDebit: (json['totalDebit'] as num?)?.toDouble() ?? 0.0,
-      totalCredit: (json['totalCredit'] as num?)?.toDouble() ?? 0.0,
-      balanceDebit: (json['balanceDebit'] as num?)?.toDouble() ?? 0.0,
-      balanceCredit: (json['balanceCredit'] as num?)?.toDouble() ?? 0.0,
+      accountName: json['accountName']?.toString() ?? '',
+      totalDebit: _parseDouble(json['totalDebit']),
+      totalCredit: _parseDouble(json['totalCredit']),
+      balanceDebit: _parseDouble(json['balanceDebit']),
+      balanceCredit: _parseDouble(json['balanceCredit']),
     );
   }
 
@@ -56,33 +60,24 @@ class TrialBalanceItem extends Equatable {
     double? balanceCredit,
   }) {
     return TrialBalanceItem(
-      accountCode:
-      accountCode ?? this.accountCode,
-      accountName:
-      accountName ?? this.accountName,
-      totalDebit:
-      totalDebit ?? this.totalDebit,
-      totalCredit:
-      totalCredit ?? this.totalCredit,
-      balanceDebit:
-      balanceDebit ?? this.balanceDebit,
-      balanceCredit:
-      balanceCredit ?? this.balanceCredit,
+      accountCode: accountCode ?? this.accountCode,
+      accountName: accountName ?? this.accountName,
+      totalDebit: totalDebit ?? this.totalDebit,
+      totalCredit: totalCredit ?? this.totalCredit,
+      balanceDebit: balanceDebit ?? this.balanceDebit,
+      balanceCredit: balanceCredit ?? this.balanceCredit,
     );
   }
 
   /// هل الحساب رصيده مدين؟
-  bool get hasDebitBalance =>
-      balanceDebit > 0;
+  bool get hasDebitBalance => balanceDebit >= 0.005;
 
   /// هل الحساب رصيده دائن؟
-  bool get hasCreditBalance =>
-      balanceCredit > 0;
+  bool get hasCreditBalance => balanceCredit >= 0.005;
 
-  /// هل الحساب متزن (رصيده صفر)
-  bool get isBalanced =>
-      balanceDebit == 0 &&
-          balanceCredit == 0;
+  /// هل رصيد الحساب صفري عملياً؟
+  bool get isZeroBalance =>
+      balanceDebit.abs() < 0.005 && balanceCredit.abs() < 0.005;
 
   @override
   List<Object> get props => [

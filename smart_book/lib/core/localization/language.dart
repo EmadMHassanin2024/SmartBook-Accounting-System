@@ -140,6 +140,13 @@ class AppLanguages {
           .selectAccountToViewLedgerKeyAR,
       LanguageKeys.noDataFoundKey: LanguageAR.noDataFoundKeyAR,
       LanguageKeys.ledgerTitleKey: LanguageAR.ledgerTitleKeyAR,
+      LanguageKeys.noDataKey: LanguageAR.noDataKeyAR,
+      LanguageKeys.codeKey: LanguageAR.codeKeyAR,
+
+      LanguageKeys.reportDateKey: LanguageAR.reportDateKeyAR ,
+      LanguageKeys.changeDateKey: LanguageAR.changeDateKeyAR,
+      LanguageKeys.ledgerKey: LanguageAR.ledgerKeyAR ,
+      LanguageKeys.accountDetailsKey: LanguageAR.accountDetailsKeyAR,
 
     },
     'en': {
@@ -274,6 +281,12 @@ class AppLanguages {
           .selectAccountToViewLedgerKeyEN,
       LanguageKeys.noDataFoundKey: LanguageEN.noDataFoundKeyEN,
       LanguageKeys.ledgerTitleKey: LanguageEN.ledgerTitleKeyEN,
+      LanguageKeys.noDataKey: LanguageEN.noDataKeyEN,
+      LanguageKeys.codeKey: LanguageEN.codeKeyEN,
+  LanguageKeys.reportDateKey: LanguageEN.reportDateKeyEN ,
+  LanguageKeys.changeDateKey: LanguageEN.changeDateKeyEN,
+  LanguageKeys.ledgerKey: LanguageEN.ledgerKeyEN ,
+  LanguageKeys.accountDetailsKey: LanguageEN.accountDetailsKeyEN,
 
 
 

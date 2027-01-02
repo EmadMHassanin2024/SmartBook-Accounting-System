@@ -141,6 +141,12 @@ class LanguageAR {
   static const String selectAccountToViewLedgerKeyAR = 'اختر حساباً لعرض دفتر الأستاذ';
   static const String noDataFoundKeyAR = 'لا توجد حركات';
   static const String ledgerTitleKeyAR = 'دفتر الأستاذ';
+  static const String noDataKeyAR = 'لا توجد بيانات';
+  static const String codeKeyAR = 'الكود';
+  static const String reportDateKeyAR= 'تاريخ التقرير';
+  static const String changeDateKeyAR=  'تغيير التاريخ';
+  static const String ledgerKeyAR = 'دفتر الأستاذ';
+  static const String accountDetailsKeyAR = 'تفاصيل الحساب';
   }
 
 

@@ -1,19 +1,12 @@
+
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../accounting/models/account_model.dart';
 import '../../repositories/FinancialReportsRepository.dart';
-
 import 'AccountState.dart';
 
-
-class AccountError extends AccountState {
-  final String message;
-  AccountError(this.message);
-}
-
-// الـ Cubit المسؤول عن جلب الحسابات
 class AccountCubit extends Cubit<AccountState> {
-  final FinancialReportsRepository  repository;
+  final FinancialReportsRepository repository;
 
   AccountCubit(this.repository) : super(AccountInitial());
 
@@ -21,8 +14,10 @@ class AccountCubit extends Cubit<AccountState> {
     emit(AccountLoading());
     try {
       final accounts = await repository.getAccounts();
+      if (isClosed) return;
       emit(AccountLoaded(accounts));
     } catch (e) {
+      if (isClosed) return;
       emit(AccountError(e.toString()));
     }
   }

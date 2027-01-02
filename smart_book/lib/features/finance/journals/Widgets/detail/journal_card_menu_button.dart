@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يعرض قائمة الخيارات الخاصة بكل بطاقة قيد (عرض التفاصيل أو الحذف).
 class JournalCardMenuButton extends StatelessWidget {
   final VoidCallback onViewDetails;

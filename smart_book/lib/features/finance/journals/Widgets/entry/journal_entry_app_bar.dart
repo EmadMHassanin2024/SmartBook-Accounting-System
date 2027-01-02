@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يعرض شريط العنوان العلوي لشاشة إدخال القيد المحاسبي.
 class JournalEntryAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String titleKey;

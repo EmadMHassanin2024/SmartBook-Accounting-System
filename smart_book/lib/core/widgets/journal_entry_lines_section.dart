@@ -1,5 +1,7 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../features/auth/auth_exports.dart';
+
 /// يعرض قسم سطور القيد المحاسبي عند تغيّر قائمة السطور.
 class JournalEntryLinesSection extends StatelessWidget {
   const JournalEntryLinesSection({super.key});

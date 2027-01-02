@@ -1,6 +1,8 @@
 
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
+
+import '../../../../../core/packages.dart';
 /// يعرض رأس القيد المحاسبي وحالة التوازن والنشاط والمرجع وإجماليات المدين والدائن.
 class JournalHeader extends StatelessWidget {
   final String description;

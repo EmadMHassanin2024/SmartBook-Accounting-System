@@ -1,6 +1,8 @@
 
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
+
+import '../../../../../core/packages.dart';
 /// يعرض بطاقة تفاصيل سطر واحد من سطور القيد المحاسبي.
 class JournalDetailCard extends StatelessWidget {
   final JournalDetailModel detail;

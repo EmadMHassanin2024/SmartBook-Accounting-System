@@ -1,6 +1,7 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../core/packages.dart';
 import 'journal_detail_state.dart';
 
 class JournalDetailCubit extends Cubit<JournalDetailState> {

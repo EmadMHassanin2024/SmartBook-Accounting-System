@@ -2,12 +2,27 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 class CommonReportFooter extends StatelessWidget {
-  final List<Map<String, dynamic>> totals;
+  final List totals;
 
   const CommonReportFooter({
     super.key,
     required this.totals,
   });
+
+  Widget _buildTitleWidget(dynamic rawTitle) {
+    if (rawTitle is Widget) {
+      return rawTitle;
+    }
+    return Text(
+      rawTitle?.toString() ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +39,10 @@ class CommonReportFooter extends StatelessWidget {
       ),
       child: Row(
         children: totals.map((item) {
+          final color = (item['color'] as Color?) ?? AppColors.primaryBlue;
+          final icon = item['icon'] as IconData?;
+          final valueText = item['value']?.toString() ?? '0.00';
+
           return Expanded(
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -35,12 +54,11 @@ class CommonReportFooter extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: (item['color'] as Color)
-                      .withOpacity(0.25),
+                  color: color.withValues(alpha: 0.25),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -49,29 +67,19 @@ class CommonReportFooter extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (item['icon'] != null)
+                  if (icon != null)
                     Icon(
-                      item['icon'],
-                      color: item['color'],
+                      icon,
+                      color: color,
                       size: 20,
                     ),
-
                   const SizedBox(height: 6),
-
-                  Text(
-                    item['title'],
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
+                  _buildTitleWidget(item['title']),
                   const SizedBox(height: 8),
-
                   Text(
-                    item['value'],
+                    valueText,
                     style: TextStyle(
-                      color: item['color'],
+                      color: color,
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                     ),

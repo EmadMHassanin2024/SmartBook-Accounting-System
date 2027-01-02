@@ -1,5 +1,7 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يعرض مؤشر التحميل أثناء جلب القيود المحاسبية.
 class JournalLoadingStateWidget extends StatelessWidget {
   const JournalLoadingStateWidget({super.key});

@@ -1,3 +1,7 @@
+import '../../../../core/packages.dart';
+import '../../../../core/SnackbarHelper.dart';
+import '../../../inventory/logic/InventoryCubit.dart';
+import '../../../inventory/widgets/common/inventory_language_button.dart';
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
 class JournalListScreen extends StatelessWidget {
@@ -10,9 +14,12 @@ class JournalListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? initialActivity = context.read<InventoryCubit>().activityName ?? businessModule;
+    final String? initialActivity =
+        context.read<InventoryCubit>().activityName ?? businessModule;
+
     return BlocProvider<JournalListCubit>(
-      create: (_) => sl<JournalListCubit>()..fetchJournals(
+      create: (_) => sl<JournalListCubit>()
+        ..fetchJournals(
           showLoading: true,
           currentActivityName: initialActivity,
           businessModule: businessModule,
@@ -36,7 +43,7 @@ class JournalListScreen extends StatelessWidget {
                     ? const BackButton()
                     : const InventoryLanguageButton(),
                 title: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const AppText(
                       textKey: LanguageKeys.activity,

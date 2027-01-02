@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يعرض بطاقة ملخص صغيرة تتضمن أيقونة وعنواناً وقيمة رقمية.
 class SummaryCard extends StatelessWidget {
   final String titleKey;

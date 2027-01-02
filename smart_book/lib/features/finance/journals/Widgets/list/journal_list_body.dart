@@ -1,11 +1,7 @@
 
-
+import '../../../../../core/packages.dart';
 import '../../../../inventory/widgets/inventory_list/inventory_search_bar.dart';
-
-
-
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
-
 
 /// يعرض محتوى شاشة قائمة القيود مع البحث وحالات التحميل والخطأ والقائمة.
 class JournalListBody extends StatelessWidget {

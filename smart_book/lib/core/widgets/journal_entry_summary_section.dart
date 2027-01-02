@@ -1,5 +1,7 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../features/auth/auth_exports.dart';
+
 /// يعرض شريط الملخص وحالة الاعتماد عند تغيّر الحالة أو السطور.
 class JournalEntrySummarySection extends StatelessWidget {
   final JournalEntryFormControllers controllers;

@@ -1,5 +1,7 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
+
+import '../../../../../core/packages.dart';
 /// تعرض حالة فارغة عندما لا يحتوي القيد على تفاصيل.
 class EmptyDetailsWidget extends StatelessWidget {
   const EmptyDetailsWidget({super.key});

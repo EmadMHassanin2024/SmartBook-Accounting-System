@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يجمع دوال الإجراءات والأحداث الخاصة بشاشة إدخال القيد المحاسبي.
 class JournalEntryActions {
   const JournalEntryActions._();

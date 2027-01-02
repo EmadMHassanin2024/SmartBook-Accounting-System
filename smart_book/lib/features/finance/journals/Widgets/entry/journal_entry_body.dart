@@ -1,5 +1,6 @@
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
 import '../../../../../core/widgets/journal_entry_lines_section.dart';
 import '../../../../../core/widgets/journal_entry_summary_section.dart';
 

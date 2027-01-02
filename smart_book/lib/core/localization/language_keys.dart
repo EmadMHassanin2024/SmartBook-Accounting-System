@@ -135,6 +135,13 @@ class LanguageKeys {
   static const String selectAccountToViewLedgerKey = 'select_account_to_view_ledger';
   static const String noDataFoundKey = 'no_data_found';
   static const String ledgerTitleKey = 'ledger_title';
+  static const String noDataKey = 'no_data';
+  static const String codeKey = 'code';
+  static const String reportDateKey = 'report_date';
+  static const String changeDateKey = 'change_date';
+  static const String ledgerKey = 'ledger';
+  static const String accountDetailsKey = 'account_details';
+
   }
 
 

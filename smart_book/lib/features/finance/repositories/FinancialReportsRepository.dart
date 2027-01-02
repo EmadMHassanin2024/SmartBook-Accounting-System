@@ -42,19 +42,29 @@ class FinancialReportsRepository {
     }
   }
   // 1. ميزان المراجعة
+// 1. ميزان المراجعة
   Future<List<TrialBalanceItem>> getTrialBalance(DateTime date) async {
+    final uri = Uri.parse('$baseUrl/FinancialReports/trial-balance').replace(
+      queryParameters: {'date': date.toIso8601String()},
+    );
+
     final response = await http.get(
-      Uri.parse('$baseUrl/FinancialReports/trial-balance?date=${date.toIso8601String()}'),
+      uri,
       headers: await _getHeaders(),
     );
 
     if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
-      return data.map((json) => TrialBalanceItem.fromJson(json)).toList();
-    }
-    throw Exception("فشل جلب ميزان المراجعة: ${response.statusCode}");
-  }
+      final decoded = json.decode(response.body);
+      final dataList = decoded is Map<String, dynamic>
+          ? (decoded['data'] as List<dynamic>? ?? const [])
+          : (decoded as List<dynamic>? ?? const []);
 
+      return dataList
+          .map((item) => TrialBalanceItem.fromJson(item as Map<String, dynamic>))
+          .toList();
+    }
+    throw Exception('فشل جلب ميزان المراجعة: ${response.statusCode}');
+  }
   // 2. قيود التسويات
   Future<List<AdjustmentEntry>> getAdjustments(DateTime date) async {
     final response = await http.get(

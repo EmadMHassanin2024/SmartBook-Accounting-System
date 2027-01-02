@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// يعرض شارة توضح نوع القيد المحاسبي (مبيعات أو قيد عام).
 class JournalCardBadge extends StatelessWidget {
   final bool isSales;

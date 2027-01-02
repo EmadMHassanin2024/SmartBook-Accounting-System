@@ -1,6 +1,8 @@
 
 import 'package:smart_book/features/finance/journals/journal_exports.dart';
 
+import '../../../../../core/packages.dart';
+
 /// Top bar for journal entry details screen.
 class JournalDetailAppBar extends StatelessWidget implements PreferredSizeWidget {
   final int entryId;
