@@ -141,6 +141,13 @@ class LanguageKeys {
   static const String changeDateKey = 'change_date';
   static const String ledgerKey = 'ledger';
   static const String accountDetailsKey = 'account_details';
+  static const String selectPeriodKey = 'select_period';
+  static const String exportPdfKey = 'export_pdf';
+  static const String noContraAccountKey = 'no_contra_account';
+  static const String dateLabelKey = 'date_label';
+  static const String debitLabelKey = 'debit_label';
+  static const String creditLabelKey = 'credit_label';
+  static const String balanceLabelKey = 'balance_label';
 
   }
 

@@ -9,7 +9,7 @@ import 'package:smart_book/features/finance/accounting/models/voucher_model.dart
 import 'package:smart_book/features/finance/accounting/screens/payment_voucher_screen.dart';
 import 'package:smart_book/features/finance/journals/Screans/JournalListScreen.dart';
 import 'package:smart_book/features/finance/Account/screens/AccountsListScreen.dart';
-import 'package:smart_book/features/finance/TrialBalance/Screans/TrialBalanceScreen.dart';
+import 'package:smart_book/features/finance/trialBalance/Screans/trial-balance.dart';
 import 'package:smart_book/features/inventory/screens/items_list_screen.dart';
 import 'package:smart_book/features/invoices/screens/invoices_list_screen.dart';
 import 'package:smart_book/features/pos/presentation/screens/pos_screen.dart';

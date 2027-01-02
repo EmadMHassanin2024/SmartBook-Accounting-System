@@ -1,29 +1,122 @@
-import 'package:flutter/material.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../../../core/packages.dart';
+import '../ledger_exports.dart';
 import '../models/ledger_transaction_model.dart';
 
 class LedgerItemCard extends StatelessWidget {
   final LedgerTransaction transaction;
 
-  const LedgerItemCard({super.key, required this.transaction});
+  static final NumberFormat _amountFormat = NumberFormat('#,##0.00');
+  static final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
+  static const TextStyle _labelStyle = TextStyle(fontSize: 10, color: Colors.grey);
+  static const TextStyle _tabularValueStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+  static const TextStyle _contraTitleStyle = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.bold,
+  );
+
+  const LedgerItemCard({
+    super.key,
+    required this.transaction,
+  });
+
+  Widget _buildHeader(String trimmedContra) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: trimmedContra.isEmpty
+              ?  const AppText(
+            textKey: LanguageKeys.noContraAccountKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _contraTitleStyle,
+          )
+              : SmartText(
+            trimmedContra,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _contraTitleStyle,
+          ),
+        ),
+        const SizedBox(width: 8),
+        SmartText(
+          '#${transaction.entryId}',
+          style: TextStyle(
+            color: Colors.grey.shade600,
+            fontSize: 12,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfo(String labelKey, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(textKey: labelKey, style: _labelStyle),
+        SmartText(value, style: _tabularValueStyle),
+      ],
+    );
+  }
+
+  Widget _buildAmount(String labelKey, double value, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        AppText(textKey: labelKey, style: _labelStyle),
+        SmartText(
+          _amountFormat.format(value),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFooterWrap(Color primaryColor, String dateText) {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _buildInfo(LanguageKeys.dateLabelKey, dateText),
+        if (transaction.debit > 0)
+          _buildAmount(
+            LanguageKeys.debitLabelKey,
+            transaction.debit,
+            Colors.green,
+          ),
+        if (transaction.credit > 0)
+          _buildAmount(
+            LanguageKeys.creditLabelKey,
+            transaction.credit,
+            Colors.red,
+          ),
+        _buildAmount(
+          LanguageKeys.balanceLabelKey,
+          transaction.runningBalance,
+          primaryColor,
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final Color primaryColor = Theme.of(context).primaryColor;
-    final lang = AppLocalizations.of(context);
-
-    final String noContraAccountText = lang?.noContraAccount ?? 'بدون حساب مقابل';
-    final String dateLabelText = lang?.dateLabel ?? 'التاريخ';
-    final String debitLabelText = lang?.debitLabel ?? 'مدين';
-    final String creditLabelText = lang?.creditLabel ?? 'دائن';
-    final String balanceLabelText = lang?.balanceLabel ?? 'الرصيد';
-
-    final String contraName = transaction.contraAccountName.trim().isEmpty
-        ? noContraAccountText
-        : transaction.contraAccountName.trim();
-    final String desc = transaction.description.trim();
-    final String dateText =
-    transaction.date.toIso8601String().substring(0, 10);
+    final primaryColor = Theme.of(context).primaryColor;
+    final trimmedContra = transaction.contraAccountName.trim();
+    final desc = transaction.description.trim();
+    final dateText = _dateFormat.format(transaction.date);
 
     return Card(
       elevation: 0,
@@ -37,34 +130,10 @@ class LedgerItemCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    contraName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '#${transaction.entryId}',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
+            _buildHeader(trimmedContra),
             if (desc.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(
+              SmartText(
                 desc,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -72,69 +141,10 @@ class LedgerItemCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _buildInfo(dateLabelText, dateText),
-                if (transaction.debit > 0)
-                  _buildAmount(
-                    debitLabelText,
-                    transaction.debit,
-                    Colors.green,
-                  ),
-                if (transaction.credit > 0)
-                  _buildAmount(
-                    creditLabelText,
-                    transaction.credit,
-                    Colors.red,
-                  ),
-                _buildAmount(
-                  balanceLabelText,
-                  transaction.runningBalance,
-                  primaryColor,
-                ),
-              ],
-            ),
+            _buildFooterWrap(primaryColor, dateText),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfo(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            fontFeatures: [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAmount(String label, double value, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
-        Text(
-          value.toStringAsFixed(2),
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-            color: color,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
     );
   }
 }

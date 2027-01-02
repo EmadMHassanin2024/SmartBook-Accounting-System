@@ -147,7 +147,11 @@ class AppLanguages {
       LanguageKeys.changeDateKey: LanguageAR.changeDateKeyAR,
       LanguageKeys.ledgerKey: LanguageAR.ledgerKeyAR ,
       LanguageKeys.accountDetailsKey: LanguageAR.accountDetailsKeyAR,
-
+      LanguageKeys.noContraAccountKey: LanguageAR.noContraAccountKeyAR,
+      LanguageKeys.dateLabelKey: LanguageAR.dateLabelKeyAR,
+      LanguageKeys.debitLabelKey: LanguageAR.debitLabelKeyAR,
+      LanguageKeys.creditLabelKey: LanguageAR.creditLabelKeyAR,
+      LanguageKeys.balanceLabelKey: LanguageAR.balanceLabelKeyAR,
     },
     'en': {
       LanguageKeys.appNameKey: LanguageEN.appNameEN,
@@ -286,7 +290,13 @@ class AppLanguages {
   LanguageKeys.reportDateKey: LanguageEN.reportDateKeyEN ,
   LanguageKeys.changeDateKey: LanguageEN.changeDateKeyEN,
   LanguageKeys.ledgerKey: LanguageEN.ledgerKeyEN ,
-  LanguageKeys.accountDetailsKey: LanguageEN.accountDetailsKeyEN,
+      LanguageKeys.accountDetailsKey: LanguageEN.accountDetailsKeyEN,
+      LanguageKeys.noContraAccountKey: LanguageEN.noContraAccountKeyEN,
+      LanguageKeys.dateLabelKey: LanguageEN.dateLabelKeyEN,
+      LanguageKeys.debitLabelKey: LanguageEN.debitLabelKeyEN,
+      LanguageKeys.creditLabelKey: LanguageEN.creditLabelKeyEN,
+      LanguageKeys.balanceLabelKey: LanguageEN.balanceLabelKeyEN,
+
 
 
 

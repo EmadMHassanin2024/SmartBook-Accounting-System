@@ -147,7 +147,16 @@ class LanguageAR {
   static const String changeDateKeyAR=  'تغيير التاريخ';
   static const String ledgerKeyAR = 'دفتر الأستاذ';
   static const String accountDetailsKeyAR = 'تفاصيل الحساب';
-  }
+  static const String selectPeriodKeyAR  = 'اختار';
+  static const String exportPdfKeyAR  = 'تحويل pdf';
+  static const String noContraAccountKeyAR = 'بدون حساب مقابل';
+  static const String dateLabelKeyAR = 'التاريخ';
+  static const String debitLabelKeyAR = 'مدين';
+  static const String creditLabelKeyAR = 'دائن';
+  static const String balanceLabelKeyAR = 'الرصيد';
+
+
+}
 
 
 

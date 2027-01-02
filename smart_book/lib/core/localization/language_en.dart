@@ -145,5 +145,12 @@ class LanguageEN {
   static const String changeDateKeyEN = 'change_date';
   static const String ledgerKeyEN = 'ledger';
   static const String accountDetailsKeyEN = 'account_details';
+  static const String selectPeriodKeyEN = 'select_period';
+  static const String exportPdfKeyEN = 'export_pdf';
+  static const String noContraAccountKeyEN = 'no_contra_account';
+  static const String dateLabelKeyEN = 'date_label';
+  static const String debitLabelKeyEN = 'debit_label';
+  static const String creditLabelKeyEN = 'credit_label';
+  static const String balanceLabelKeyEN = 'balance_label';
 
   }
